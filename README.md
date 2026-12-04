@@ -1,2 +1,2 @@
-# aAlpha-1-business-website
+# Alpha-1-business-website
 business
