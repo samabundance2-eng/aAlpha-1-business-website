@@ -1,0 +1,792 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpha One | Admin Dashboard</title>
+
+<style>
+:root {
+  --blue: #2874d0;
+  --red: #dc4545;
+  --navy: #14243d;
+}
+
+body.light {
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --text: #17243a;
+  --muted: #78869b;
+  --border: #e8edf4;
+  --sidebar: #14243d;
+  --soft: #eef4fc;
+  --shadow: 0 5px 25px rgba(25,45,75,.04);
+}
+
+body.dark {
+  --bg: #101827;
+  --surface: #1a2638;
+  --text: #edf3fc;
+  --muted: #9aabc1;
+  --border: #2c3b50;
+  --sidebar: #0b1422;
+  --soft: #23354d;
+  --shadow: none;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Inter, Arial, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  transition: background .25s, color .25s;
+}
+
+button {
+  font: inherit;
+}
+
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+  width: 255px;
+  background: var(--sidebar);
+  color: white;
+  padding: 27px 17px 20px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  z-index: 20;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 9px;
+  margin-bottom: 42px;
+}
+
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  background: var(--blue);
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+  font-size: 19px;
+}
+
+.brand-name {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.brand-name span {
+  color: #f06464;
+}
+
+.menu-heading {
+  font-size: 10px;
+  color: #8294ae;
+  letter-spacing: 1.5px;
+  padding: 0 12px;
+  margin: 12px 0;
+  font-weight: 700;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 13px;
+  color: #aebbd0;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 9px;
+  margin-bottom: 5px;
+  transition: .2s;
+}
+
+.nav-item:hover {
+  background: #263a57;
+  color: white;
+}
+
+.nav-item.active {
+  background: #2874d0;
+  color: white;
+  box-shadow: 0 5px 15px rgba(40,116,208,.25);
+}
+
+.nav-icon {
+  width: 19px;
+  text-align: center;
+  font-size: 17px;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+}
+
+.admin-profile {
+  border-top: 1px solid #34445c;
+  padding: 20px 7px 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 37px;
+  height: 37px;
+  background: #2874d0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+}
+
+.profile-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-info strong {
+  display: block;
+  font-size: 12px;
+}
+
+.profile-info small {
+  color: #96a6bd;
+  font-size: 10px;
+}
+
+/* MAIN */
+
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar {
+  height: 76px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 34px;
+}
+
+.top-left, .top-right {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+}
+
+.page-label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.top-button {
+  width: 38px;
+  height: 38px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+}
+
+.top-button:hover {
+  border-color: var(--blue);
+}
+
+.menu-toggle {
+  display: none;
+}
+
+.admin-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.online-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22b879;
+}
+
+/* CONTENT */
+
+.content {
+  max-width: 1500px;
+  padding: 34px;
+  margin: auto;
+}
+
+.welcome {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  gap: 20px;
+}
+
+.welcome h1 {
+  font-size: 27px;
+  letter-spacing: -.7px;
+  margin-bottom: 8px;
+}
+
+.welcome p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.date-label {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 11px 15px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* STATS */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 17px;
+  margin-bottom: 26px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 21px;
+  box-shadow: var(--shadow);
+}
+
+.stat-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stat-title {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.stat-icon {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  font-size: 17px;
+}
+
+.blue-icon {
+  background: rgba(40,116,208,.12);
+  color: #2874d0;
+}
+
+.red-icon {
+  background: rgba(220,69,69,.12);
+  color: #dc4545;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 750;
+  margin: 17px 0 7px;
+}
+
+.stat-note {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* PANELS */
+
+.section-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 20px;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 23px;
+  box-shadow: var(--shadow);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.panel-header h3 {
+  font-size: 14px;
+}
+
+.panel-header span {
+  font-size: 11px;
+  color: var(--blue);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 30px 10px;
+}
+
+.empty-icon {
+  width: 52px;
+  height: 52px;
+  margin: auto auto 15px;
+  border-radius: 15px;
+  background: var(--soft);
+  display: grid;
+  place-items: center;
+  font-size: 23px;
+}
+
+.empty-state h4 {
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+
+.empty-state p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* QUICK ACTIONS */
+
+.quick-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.quick-action {
+  padding: 16px 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  color: var(--text);
+  background: var(--bg);
+  text-decoration: none;
+  transition: .2s;
+}
+
+.quick-action:hover {
+  border-color: var(--blue);
+  transform: translateY(-2px);
+}
+
+.quick-action strong {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.quick-action small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.quick-action .q-icon {
+  display: block;
+  margin-bottom: 13px;
+  color: var(--blue);
+  font-size: 19px;
+}
+
+.quick-action.red .q-icon {
+  color: var(--red);
+}
+
+/* FOOTER */
+
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 10px;
+  padding: 35px 0 10px;
+}
+
+/* RESPONSIVE */
+
+.overlay {
+  display: none;
+}
+
+@media(max-width: 1100px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media(max-width: 800px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: -270px;
+    transition: left .25s;
+  }
+
+  .sidebar.open {
+    left: 0;
+  }
+
+  .overlay.show {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.45);
+    z-index: 15;
+  }
+
+  .menu-toggle {
+    display: grid;
+  }
+
+  .topbar {
+    padding: 0 20px;
+  }
+
+  .content {
+    padding: 25px 20px;
+  }
+
+  .section-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media(max-width: 500px) {
+  .topbar {
+    height: 65px;
+    padding: 0 14px;
+  }
+
+  .content {
+    padding: 23px 14px;
+  }
+
+  .welcome {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .welcome h1 {
+    font-size: 23px;
+  }
+
+  .stats-grid {
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 15px;
+  }
+
+  .stat-value {
+    font-size: 23px;
+  }
+
+  .admin-tag {
+    display: none;
+  }
+
+  .panel {
+    padding: 17px;
+  }
+}
+</style>
+</head>
+
+<body class="light">
+
+<div class="app">
+
+  <aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div class="brand-name">ALPHA <span>ONE</span></div>
+    </div>
+
+    <div class="menu-heading">WORKSPACE</div>
+
+    <a href="dashboard.html" class="nav-item active">
+      <span class="nav-icon">⌂</span> Overview
+    </a>
+
+    <a href="services.html" class="nav-item">
+      <span class="nav-icon">▦</span> Services
+    </a>
+
+    <a href="projects.html" class="nav-item">
+      <span class="nav-icon">◇</span> Projects
+    </a>
+
+    <a href="enquiries.html" class="nav-item">
+      <span class="nav-icon">✉</span> Enquiries
+    </a>
+
+    <div class="menu-heading">WEBSITE</div>
+
+    <a href="content.html" class="nav-item">
+      <span class="nav-icon">▤</span> Website Content
+    </a>
+
+    <a href="settings.html" class="nav-item">
+      <span class="nav-icon">⚙</span> Settings
+    </a>
+
+    <div class="sidebar-bottom">
+      <div class="admin-profile">
+        <div class="avatar">A</div>
+        <div class="profile-info">
+          <strong>Administrator</strong>
+          <small>Website Manager</small>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+  <div class="overlay" id="overlay"></div>
+
+  <main class="main">
+
+    <header class="topbar">
+
+      <div class="top-left">
+        <button class="top-button menu-toggle" id="menuToggle">☰</button>
+        <div class="page-label">Overview</div>
+      </div>
+
+      <div class="top-right">
+
+        <div class="admin-tag">
+          <span class="online-dot"></span>
+          Admin workspace
+        </div>
+
+        <button class="top-button" id="themeToggle" title="Switch theme">
+          ☀
+        </button>
+
+      </div>
+
+    </header>
+
+    <div class="content">
+
+      <section class="welcome">
+
+        <div>
+          <h1>Welcome back, Admin.</h1>
+          <p>Here's what's happening with your website today.</p>
+        </div>
+
+        <div class="date-label" id="dateLabel"></div>
+
+      </section>
+
+      <section class="stats-grid">
+
+        <div class="stat-card">
+          <div class="stat-top">
+            <span class="stat-title">Total Services</span>
+            <span class="stat-icon blue-icon">▦</span>
+          </div>
+          <div class="stat-value">—</div>
+          <div class="stat-note">Awaiting database connection</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-top">
+            <span class="stat-title">Total Projects</span>
+            <span class="stat-icon red-icon">◇</span>
+          </div>
+          <div class="stat-value">—</div>
+          <div class="stat-note">Awaiting database connection</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-top">
+            <span class="stat-title">Customer Enquiries</span>
+            <span class="stat-icon blue-icon">✉</span>
+          </div>
+          <div class="stat-value">—</div>
+          <div class="stat-note">Awaiting database connection</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-top">
+            <span class="stat-title">Website Status</span>
+            <span class="stat-icon red-icon">◉</span>
+          </div>
+          <div class="stat-value" style="font-size:20px;">In Setup</div>
+          <div class="stat-note">Deployment pending</div>
+        </div>
+
+      </section>
+
+      <section class="section-grid">
+
+        <div class="panel">
+
+          <div class="panel-header">
+            <h3>Recent Activity</h3>
+            <span>Activity overview</span>
+          </div>
+
+          <div class="empty-state">
+            <div class="empty-icon">◷</div>
+            <h4>No activity yet</h4>
+            <p>
+              Website activities and customer interactions
+              will appear here once the database is connected.
+            </p>
+          </div>
+
+        </div>
+
+        <div class="panel">
+
+          <div class="panel-header">
+            <h3>Quick Actions</h3>
+            <span>Shortcuts</span>
+          </div>
+
+          <div class="quick-actions">
+
+            <a href="services.html" class="quick-action">
+              <span class="q-icon">▦</span>
+              <strong>Services</strong>
+              <small>Manage services</small>
+            </a>
+
+            <a href="projects.html" class="quick-action red">
+              <span class="q-icon">◇</span>
+              <strong>Projects</strong>
+              <small>Manage projects</small>
+            </a>
+
+            <a href="enquiries.html" class="quick-action red">
+              <span class="q-icon">✉</span>
+              <strong>Enquiries</strong>
+              <small>View messages</small>
+            </a>
+
+            <a href="content.html" class="quick-action">
+              <span class="q-icon">▤</span>
+              <strong>Content</strong>
+              <small>Edit website</small>
+            </a>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <div class="footer">
+        ALPHA ONE · ADMINISTRATION
+      </div>
+
+    </div>
+
+  </main>
+
+</div>
+
+<script>
+const themeToggle = document.getElementById("themeToggle");
+const sidebar = document.getElementById("sidebar");
+const menuToggle = document.getElementById("menuToggle");
+const overlay = document.getElementById("overlay");
+
+function setTheme(theme) {
+  document.body.classList.remove("light", "dark");
+  document.body.classList.add(theme);
+
+  themeToggle.textContent = theme === "dark" ? "☾" : "☀";
+
+  localStorage.setItem("alphaAdminTheme", theme);
+}
+
+const savedTheme = localStorage.getItem("alphaAdminTheme");
+setTheme(savedTheme === "dark" ? "dark" : "light");
+
+themeToggle.addEventListener("click", () => {
+  const next = document.body.classList.contains("light")
+    ? "dark"
+    : "light";
+
+  setTheme(next);
+});
+
+function closeSidebar() {
+  sidebar.classList.remove("open");
+  overlay.classList.remove("show");
+}
+
+menuToggle.addEventListener("click", () => {
+  sidebar.classList.toggle("open");
+  overlay.classList.toggle("show");
+});
+
+overlay.addEventListener("click", closeSidebar);
+
+document.getElementById("dateLabel").textContent =
+  new Date().toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+</script>
+
+</body>
+  </html>
+              
