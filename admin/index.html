@@ -4,96 +4,110 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Login | Alpha One</title>
+  <title>Alpha One | Admin Login</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: Arial, sans-serif;
-    }
-
+    * { box-sizing: border-box; }
     body {
+      margin: 0;
       min-height: 100vh;
       display: grid;
       place-items: center;
-      background: #101827;
+      background: #eef3fa;
+      font-family: Arial, sans-serif;
       padding: 20px;
     }
-
-    .login-card {
-      background: white;
+    .login {
       width: 100%;
       max-width: 400px;
+      background: white;
       padding: 35px;
       border-radius: 16px;
+      box-shadow: 0 12px 40px #14213d18;
     }
-
-    h1 {
-      color: #14243b;
-      margin-bottom: 8px;
-    }
-
-    p {
-      color: #64748b;
-      margin-bottom: 25px;
-    }
-
-    label {
-      display: block;
-      margin: 15px 0 7px;
-      font-weight: bold;
-      color: #334155;
-    }
-
+    h1 { color: #14213d; margin-bottom: 8px; }
+    p { color: #64748b; }
+    label { display: block; margin: 18px 0 7px; color: #26354d; }
     input {
       width: 100%;
       padding: 13px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      font-size: 15px;
+      font-size: 16px;
     }
-
     button {
       width: 100%;
+      margin-top: 24px;
       padding: 14px;
-      margin-top: 22px;
-      border: none;
+      border: 0;
       border-radius: 8px;
-      background: #17365d;
+      background: #174ea6;
       color: white;
       font-size: 16px;
+      font-weight: bold;
       cursor: pointer;
     }
-
-    button:hover {
-      background: #24518a;
-    }
-
-    #message {
-      margin-top: 15px;
-      font-size: 14px;
-    }
+    button:disabled { opacity: .6; }
+    #message { margin-top: 15px; font-size: 14px; }
   </style>
 </head>
 <body>
-
-  <div class="login-card">
-    <h1>Admin Login</h1>
-    <p>Sign in to manage your website.</p>
+  <main class="login">
+    <h1>Alpha One</h1>
+    <p>Administrator sign in</p>
 
     <form id="loginForm">
-      <label for="email">Email Address</label>
-      <input type="email" id="email" required>
+      <label for="email">Email address</label>
+      <input id="email" type="email" required autocomplete="username">
 
       <label for="password">Password</label>
-      <input type="password" id="password" required>
+      <input id="password" type="password" required autocomplete="current-password">
 
-      <button type="submit">Sign In</button>
-      <div id="message"></div>
+      <button id="loginButton" type="submit">Sign In</button>
+      <div id="message" role="status"></div>
     </form>
-  </div>
+  </main>
 
+  <script type="module">
+    import { createClient } from
+      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+    const SUPABASE_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+    const SUPABASE_KEY = "sb_publishable_Rm4Qa-RFfk0pQcsIFbuiNw_diMcuBxV";
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const form = document.getElementById("loginForm");
+    const button = document.getElementById("loginButton");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      button.disabled = true;
+      button.textContent = "Signing in...";
+      message.textContent = "";
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) {
+        message.textContent = error.message;
+        button.disabled = false;
+        button.textContent = "Sign In";
+        return;
+      }
+
+      message.textContent = "Login successful. Checking admin access...";
+
+      // Admin permission verification will be added before testing.
+      button.disabled = false;
+      button.textContent = "Sign In";
+    });
+  </script>
 </body>
 </html>
-
