@@ -191,6 +191,13 @@ html,body{scrollbar-width:none!important;-ms-overflow-style:none!important;scrol
 #aib svg{width:54px;height:54px;display:block}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+#pgrid .card{cursor:default}
+.pstat{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:99px;margin-bottom:10px;background:rgba(7,40,95,.1);color:var(--blue)}
+.pstat.on{background:rgba(212,160,23,.18);color:#b7791f}
+.ploc{font-weight:600;margin-bottom:6px!important}
+div.sd-image{background:linear-gradient(135deg,var(--blue-d),#0b3d91)}
+</style>
 </head>
 <body>
 <header><div class="wrap nav">
@@ -221,6 +228,12 @@ html,body{scrollbar-width:none!important;-ms-overflow-style:none!important;scrol
 <span class="tag">Our Services</span><h2>Technical solutions across industry</h2>
 <p class="lead">From factory floors to laboratories and clinical equipment, our services cover the full life of your technical assets.</p>
 <div class="grid" id="grid"></div>
+</div></section>
+
+<section id="projects" hidden><div class="wrap">
+<span class="tag">Our Work</span><h2>Recent projects</h2>
+<p class="lead">A selection of jobs we have carried out for our clients.</p>
+<div class="grid" id="pgrid"></div>
 </div></section>
 
 <section id="why"><div class="wrap">
@@ -309,6 +322,7 @@ html,body{scrollbar-width:none!important;-ms-overflow-style:none!important;scrol
 <div id="tc" role="dialog" aria-label="Guided tour"><div class="tdots" id="td"></div><h3></h3><p></p><div class="tb"><button type="button" id="tp" class="btn">Previous</button><button type="button" id="tn" class="btn b-red">Next</button><button type="button" id="tk" class="btn">Skip</button><button type="button" id="tx" class="btn">Exit</button></div></div>
 
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <dialog id="serviceDialog" aria-labelledby="serviceTitle"><button type="button" class="sd-close" aria-label="Close service details">×</button><div id="serviceContent"></div></dialog>
 <script>
 const S=[["Industrial Machines Installation, Maintenance and Fabrication","Industrial machinery installation, servicing, repair and custom fabrication for production and processing sites."],["Electrical Installation and Control Panels","Industrial electrical installation and control-panel design, assembly, servicing and troubleshooting."],["PLC/HMI Programming and Power Plant Maintenance","Automation programming and plant maintenance support for industrial processes and power generation systems."],["Weighbridge Fabrication, Installation and Calibration","Fabrication, installation and calibration work for dependable vehicle weighing systems."],["Volumetric Calibration and Pipeline Installation","Tank and measuring-system calibration plus pipeline installation for fluid handling."],["Copper Piping for Gases and Liquids","Copper pipework installation for gas and liquid systems in industrial, laboratory and clinical settings."],["Batching Plant Installation, Repairs and Calibration","Installation, repair and calibration support for batching plants and their measurement systems."],["Concrete Crushing Machine Calibration for Civil Laboratories","Calibration support for concrete compression and crushing machines used in civil laboratories."],["Biomedical Engineering","Installation, maintenance and technical support for biomedical and laboratory equipment."],["Medical Oxygen Generator Servicing and Technical Support","Servicing and technical support for medical oxygen-generation equipment."],["Meteorology Services","Technical installation, inspection and maintenance support for weather-measurement instruments."],["VFD, BMS, HVAC, AVR, ECM, ATS and UPS Programming and Technical Services","Configuration and technical support for drives, building systems, HVAC, voltage regulation, engine controls, transfer switches and UPS equipment."],["DSE and Power Wizard Programming","Configuration and programming support for DSE and Power Wizard generator controllers."],["Ladder Logic Programming","Clear, maintainable ladder-logic programming and troubleshooting for control systems."]];
@@ -322,15 +336,19 @@ document.getElementById('yr').textContent=new Date().getFullYear();
 const mb=document.getElementById('menu'),ul=document.getElementById('links');
 mb.onclick=()=>{const o=ul.classList.toggle('open');mb.setAttribute('aria-expanded',o)};
 ul.onclick=e=>{if(e.target.tagName==='A'){ul.classList.remove('open');mb.setAttribute('aria-expanded',false)}};
+function saveEnquiry(){try{const c=window.__a1sb;if(!c)return;const g=id=>document.getElementById(id).value.trim();
+const contact=g('p'),mail=/@/.test(contact);
+c.from('enquiries').insert({name:g('n').slice(0,120),email:mail?contact.slice(0,200):null,phone:mail?null:contact.slice(0,40),service:g('s').slice(0,120)||null,message:g('m').slice(0,3000)}).then(()=>{},()=>{})}catch(x){}}
 document.getElementById('f').onsubmit=e=>{e.preventDefault();
 const t=`Hello Alpha 1 Technical Services,\nName: ${n.value}\nContact: ${p.value}\nService: ${s.value||'Not specified'}\nMessage: ${m.value}`;
-window.open('https://wa.me/2348033770011?text='+encodeURIComponent(t),'_blank')};
+window.open('https://wa.me/2348033770011?text='+encodeURIComponent(t),'_blank');saveEnquiry()};
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12});
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 </script>
 <script>
 (()=>{
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)],B=document.body,sb=q('#sb');
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const short=x=>x[0].split(' and ')[0].split(',')[0];
 const G=['<circle cx="60" cy="36" r="14"/><circle cx="60" cy="36" r="5"/><path d="M60 16v6M60 50v6M40 36h6M74 36h6M46 22l4 4M70 46l4 4M74 22l-4 4M50 46l-4 4M28 66h64M36 66v-8h48v8"/>',
 '<rect x="34" y="10" width="52" height="60" rx="3"/><path d="M44 24h32M44 36h32M44 48h14"/><circle cx="72" cy="55" r="5"/>',
@@ -375,8 +393,8 @@ const tailored=[
 'Hello Alpha 1 Technical Services,\nI need Ladder Logic Programming for a control system.\nPlease share how you approach the work and timeline expectations.'
 ];
 const sd=q('#serviceDialog'),sc=q('#serviceContent');
-function openService(i){const x=S[i],d=D[i];if(!x||!d)return;const quote='Hello Alpha 1 Technical Services,\nI would like to request a quote for '+x[0]+'.\nPlease let me know the information you need and the next steps. Thank you.';sc.innerHTML='<img class="sd-image" src="'+d.image+'" alt="Professional image illustrating '+x[0]+'" loading="lazy"><div class="sd-copy"><span class="tag">Service details</span><h2 id="serviceTitle">'+x[0]+'</h2><p>'+d.description+'</p><h3>What the service involves</h3><p>'+d.scope+'</p><h3>Applications and benefits</h3><p>'+d.benefits+'</p><div class="sd-actions"><button class="btn b-red" type="button" data-quote>Request a Quote</button><a class="btn b-blue" href="https://wa.me/2348033770011?text='+encodeURIComponent(quote)+'" target="_blank" rel="noopener">WhatsApp Enquiry</a></div></div>';if(!sd.open)sd.showModal();sc.querySelector('[data-quote]').onclick=()=>{sd.close();goWA(quote)}}
-qa('#grid .card').forEach((c,i)=>{c.id='svc'+(i+1);c.setAttribute('tabindex','0');c.setAttribute('role','button');c.setAttribute('aria-label','View details for '+S[i][0]);c.onclick=e=>{if(!e.target.closest('.enq,.service-open'))openService(i)};c.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();openService(i)}};const b=document.createElement('button');b.type='button';b.className='service-open';b.textContent='View service details';b.onclick=()=>openService(i);c.querySelector('.t').appendChild(b);const en=document.createElement('button');en.type='button';en.className='enq';en.textContent='Enquire about this service →';en.onclick=()=>goWA('Hello Alpha 1 Technical Services,\nI would like to enquire about '+S[i][0]+'.\nPlease share the next steps. Thank you.');c.querySelector('.t').appendChild(en)});
+function openService(i){const x=S[i],d=D[i];if(!x||!d)return;const quote='Hello Alpha 1 Technical Services,\nI would like to request a quote for '+x[0]+'.\nPlease let me know the information you need and the next steps. Thank you.';sc.innerHTML=(d.image?'<img class="sd-image" src="'+E(d.image)+'" alt="Professional image illustrating '+E(x[0])+'" loading="lazy">':'<div class="sd-image"></div>')+'<div class="sd-copy"><span class="tag">Service details</span><h2 id="serviceTitle">'+E(x[0])+'</h2><p>'+E(d.description)+'</p>'+(d.scope?'<h3>What the service involves</h3><p>'+E(d.scope)+'</p>':'')+(d.benefits?'<h3>Applications and benefits</h3><p>'+E(d.benefits)+'</p>':'')+'<div class="sd-actions"><button class="btn b-red" type="button" data-quote>Request a Quote</button><a class="btn b-blue" href="https://wa.me/2348033770011?text='+encodeURIComponent(quote)+'" target="_blank" rel="noopener">WhatsApp Enquiry</a></div></div>';if(!sd.open)sd.showModal();sc.querySelector('[data-quote]').onclick=()=>{sd.close();goWA(quote)}}
+function wireCards(){qa('#grid .card').forEach((c,i)=>{c.id='svc'+(i+1);c.setAttribute('tabindex','0');c.setAttribute('role','button');c.setAttribute('aria-label','View details for '+S[i][0]);c.onclick=e=>{if(!e.target.closest('.enq,.service-open'))openService(i)};c.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();openService(i)}};const b=document.createElement('button');b.type='button';b.className='service-open';b.textContent='View service details';b.onclick=()=>openService(i);c.querySelector('.t').appendChild(b);const en=document.createElement('button');en.type='button';en.className='enq';en.textContent='Enquire about this service →';en.onclick=()=>goWA('Hello Alpha 1 Technical Services,\nI would like to enquire about '+S[i][0]+'.\nPlease share the next steps. Thank you.');c.querySelector('.t').appendChild(en)})}wireCards();
 q('.sd-close').onclick=()=>sd.close();sd.addEventListener('click',e=>{if(e.target===sd)sd.close()});
 qa('#fs a').forEach((a,i)=>a.href='#svc'+(i+1));
 const ids=['top','about','services','why','contact'];let tick=0;
@@ -390,11 +408,11 @@ q('#wab').onclick=()=>setWA(!wat.classList.contains('o'));
 qa('#wap .chip').forEach(c=>c.onclick=()=>{wam.value=c.dataset.m;wam.focus()});
 q('#was').onclick=()=>window.open('https://wa.me/2348033770011?text='+encodeURIComponent(wam.value||'Hello Alpha 1 Technical Services, I would like to make an enquiry.'),'_blank','noopener');
 // navigation helper
-const OK=/^#(top|about|services|why|contact|svc([1-9]|1[0-5]))$/;
-function go(h){if(!OK.test(h))return;const e=h==='#top'?q('.hero'):q(h);e.scrollIntoView({behavior:'smooth',block:'start'});if(/svc/.test(h)){e.classList.add('fl');setTimeout(()=>e.classList.remove('fl'),2000)}}
+const OK=/^#(top|about|services|projects|why|contact|svc([1-9]\d?))$/;
+function go(h){if(!OK.test(h))return;const e=h==='#top'?q('.hero'):q(h);if(!e)return;e.scrollIntoView({behavior:'smooth',block:'start'});if(/svc/.test(h)){e.classList.add('fl');setTimeout(()=>e.classList.remove('fl'),2000)}}
 // assistant
 const log=q('#ail'),inp=q('#aii');const hist=[];let busy=false,basic=false;
-const SYS='You are the website assistant for Alpha 1 Technical Services, an industrial engineering and technical services company at 5/11 Ndiya Street, Afaha Nkan, Uyo, Akwa Ibom State, Nigeria. Phone and WhatsApp: 0803 377 0011. Services offered: '+S.map((x,i)=>(i+1)+'. '+x[0]).join('; ')+'. Rules: answer only from this information. Never invent certifications, clients, projects, years of experience, prices or statistics; if unsure, say so and suggest contacting the team. Be warm and concise (maximum 3 short sentences), plain text only, no markdown. Encourage an enquiry when relevant. When a page section would help, end with a separate final line exactly like: LINK: #services|Browse our services . Allowed link targets: #about, #services, #why, #contact, or #svc1 to #svc14 (the service number above). If the visitor asks for a tour or to be shown around, reply with only the single word TOUR.';
+let SYS='You are the website assistant for Alpha 1 Technical Services, an industrial engineering and technical services company at 5/11 Ndiya Street, Afaha Nkan, Uyo, Akwa Ibom State, Nigeria. Phone and WhatsApp: 0803 377 0011. Services offered: '+S.map((x,i)=>(i+1)+'. '+x[0]).join('; ')+'. Rules: answer only from this information. Never invent certifications, clients, projects, years of experience, prices or statistics; if unsure, say so and suggest contacting the team. Be warm and concise (maximum 3 short sentences), plain text only, no markdown. Encourage an enquiry when relevant. When a page section would help, end with a separate final line exactly like: LINK: #services|Browse our services . Allowed link targets: #about, #services, #why, #contact, or #svc1 to #svc14 (the service number above). If the visitor asks for a tour or to be shown around, reply with only the single word TOUR.';
 function add(c,t){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
 function local(t){const w=t.toLowerCase().split(/\W+/).filter(x=>x.length>3);let best=-1,sc=0;S.forEach((x,i)=>{const hh=(x[0]+' '+x[1]).toLowerCase();const c=w.filter(k=>hh.includes(k)).length;if(c>sc){sc=c;best=i}});
 if(/contact|call|phone|address|quote|enquir|whatsapp|where|location/i.test(t))return['You can call or WhatsApp 0803 377 0011, or visit 5/11 Ndiya Street, Afaha Nkan, Uyo, Akwa Ibom State, Nigeria.',[['#contact','Go to contact']]];
@@ -445,8 +463,44 @@ try{saved=localStorage.getItem('a1-theme')||'system'}catch(e){}
 if(!modes.includes(saved))saved='system';
 applyTheme(saved);
 th.onclick=()=>{const i=modes.indexOf(th.dataset.mode);applyTheme(modes[(i+1)%3])};
+// ---- Supabase-driven content (falls back to the built-in services if nothing loads) ----
+const same=rows=>rows.length===S.length&&rows.every((r,i)=>S[i][0]===r.title&&(S[i][1]||'')===(r.description||'')&&(D[i].scope||'')===(r.scope||'')&&(D[i].benefits||'')===(r.benefits||'')&&(D[i].image||'')===(r.image_url||''));
+window.__a1Services=function(rows){
+if(!rows||!rows.length||same(rows))return;
+S.length=0;D.length=0;
+rows.forEach(r=>{S.push([r.title,r.description||'']);D.push({description:r.description||'',scope:r.scope||'',benefits:r.benefits||'',image:r.image_url||''})});
+g.innerHTML='';fs.innerHTML='';sl.innerHTML='';sub.innerHTML='';
+S.forEach((s,i)=>{
+g.insertAdjacentHTML('beforeend','<article class="card"><div class="thumb">'+(D[i].image?'<img class="svc-thumb" src="'+E(D[i].image)+'" alt="'+E(s[0])+' service photograph" loading="lazy">':'')+'</div><div class="t"><h3>'+E(s[0])+'</h3><p>'+E(s[1])+'</p></div></article>');
+fs.insertAdjacentHTML('beforeend','<li><a href="#services">'+E(short(s))+'</a></li>');
+sl.insertAdjacentHTML('beforeend','<option value="'+E(s[0])+'">');
+const li=document.createElement('li'),a=document.createElement('a');a.href='#svc'+(i+1);a.textContent=short(s);li.appendChild(a);sub.appendChild(li)});
+wireCards();qa('#fs a').forEach((a,i)=>a.href='#svc'+(i+1));
+SYS=SYS.replace(/Services offered: .*?\. Rules:/,()=>'Services offered: '+S.map((x,i)=>(i+1)+'. '+x[0]).join('; ')+'. Rules:').replace(/#svc1 to #svc\d+/,()=>'#svc1 to #svc'+S.length);
+T[2][2]=S.length+' specialist services, from industrial installation and automation to laboratory and medical equipment support. Tap Enquire on any card to message us about it.'};
+window.__a1Projects=function(rows){
+if(!rows||!rows.length)return;
+const sec=q('#projects'),pg=q('#pgrid');if(!sec||!pg)return;
+pg.innerHTML=rows.map(p=>'<article class="card"><div class="thumb">'+(p.image_url?'<img class="svc-thumb" src="'+E(p.image_url)+'" alt="'+E(p.title)+'" loading="lazy">':'')+'</div><div class="t"><span class="pstat'+(p.status==='ongoing'?' on':'')+'">'+(p.status==='ongoing'?'Ongoing':'Completed')+'</span><h3>'+E(p.title)+'</h3>'+(p.location?'<p class="ploc">'+E(p.location)+'</p>':'')+(p.description?'<p>'+E(p.description)+'</p>':'')+'</div></article>').join('');
+sec.hidden=false;
+if(!ids.includes('projects'))ids.splice(ids.indexOf('why'),0,'projects');
+if(!q('#links a[href="#projects"]')){
+const li=document.createElement('li');li.innerHTML='<a href="#projects">Projects</a>';q('#links a[href="#services"]').parentNode.insertAdjacentElement('afterend',li);
+const a=document.createElement('a');a.className='sbl';a.href='#projects';a.dataset.t='projects';a.innerHTML='<i>\u25A3</i><span>Projects</span>';q('#sbs').insertAdjacentElement('afterend',a)}
+onScroll()};
+})();
+</script>
+<script>
+/* ====== PASTE THE SAME TWO VALUES YOU USED IN admin.html ====== */
+(function(){
+var SUPABASE_URL="https://yxkmxbtchdepevukygxj.supabase.co";
+var SUPABASE_KEY="sb_publishable_xhD0pi3Ucj1BgHPEAA6x0Q_fCRKHr5m"; /* publishable/anon key only, never the secret key */
+if(!window.supabase||SUPABASE_URL.indexOf("YOUR_")===0)return;
+var c;try{c=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){return}
+window.__a1sb=c;
+c.from("services").select("*").eq("visible",true).order("sort_order").order("created_at").then(function(r){if(!r.error&&r.data&&window.__a1Services)window.__a1Services(r.data)},function(){});
+c.from("projects").select("*").eq("visible",true).order("created_at",{ascending:false}).then(function(r){if(!r.error&&r.data&&window.__a1Projects)window.__a1Projects(r.data)},function(){});
 })();
 </script>
 </body>
 </html>
-
