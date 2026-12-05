@@ -290,7 +290,7 @@ $("loginForm").addEventListener("submit", async e => {
     notice(error ? "err" : "ok", error ? error.message : "Check your email for the reset link.");
   } else {
     const { data, error } = await sb.auth.signInWithPassword({ email, password: $("password").value });
-    if(error) notice("err", "Wrong email or password.");
+    if(error) notice("err", error.message);
     else await handleSession(data.session);
   }
   btn.disabled = false; btn.textContent = old;
