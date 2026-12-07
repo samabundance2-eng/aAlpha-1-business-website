@@ -168,6 +168,29 @@
     header{padding:10px 16px}
     td.trunc{max-width:160px}
   }
+
+  /* ---- extra polish: motion and feedback only (colours and logo unchanged) ---- */
+  @media (prefers-reduced-motion:no-preference){
+    .scard,.ocard,.citem,.panel,.stat,.pcard,.btn,.ghost,.tab,.nav,.cartbtn,.theme,tr[data-id]{transition:transform .18s ease,box-shadow .2s ease,border-color .2s ease,background-color .2s ease,filter .15s ease}
+    @keyframes a1in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+    @keyframes a1pop{0%{transform:scale(1)}50%{transform:scale(1.25)}100%{transform:scale(1)}}
+    #root>*,#view>*{animation:a1in .4s cubic-bezier(.2,.7,.2,1) both}
+    .scard,.ocard,.citem,.stat,.pcard{animation:a1in .45s cubic-bezier(.2,.7,.2,1) both}
+    .scard:nth-child(2),.ocard:nth-child(2),.citem:nth-child(2),.stat:nth-child(2),.pcard:nth-child(2){animation-delay:.05s}
+    .scard:nth-child(3),.ocard:nth-child(3),.citem:nth-child(3),.stat:nth-child(3),.pcard:nth-child(3){animation-delay:.1s}
+    .scard:nth-child(4),.ocard:nth-child(4),.citem:nth-child(4),.stat:nth-child(4),.pcard:nth-child(4){animation-delay:.15s}
+    .scard:nth-child(n+5),.ocard:nth-child(n+5),.stat:nth-child(n+5),.pcard:nth-child(n+5){animation-delay:.2s}
+    .cartcount{animation:a1pop .35s ease}
+    .btn:active,.ghost:active,.tab:active,.nav:active,.cartbtn:active{transform:scale(.96)}
+  }
+  @media (hover:hover){
+    .scard:hover,.ocard:hover,.stat:hover,.pcard:hover,.citem:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.30);border-color:var(--red)}
+    .btn:hover{filter:brightness(1.12);transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.28)}
+    .ghost:hover,.tab:hover,.nav:hover{border-color:var(--red)}
+    tr[data-id]:hover{background:rgba(127,127,127,.12)}
+  }
+  .ocard,.scard,.pcard,tr[data-id]{cursor:pointer}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(220,38,38,.22)}
 </style>
 </head>
 <body>
@@ -417,7 +440,7 @@ $("logout").addEventListener("click", async () => { await sb.auth.signOut(); sho
 async function refreshBadge(){
   try {
     const set = (id, n) => { const b = $(id); if (!b) return; b.textContent = n || 0; b.classList.toggle("hidden", !n); };
-    const cnt = (t, v) => sb.from(t).select("id", { count:"exact", head:true }).eq("status", v);
+    const cnt = (t, v) => sb.from(t).select(t === "technicians" ? "user_id" : "id", { count:"exact", head:true }).eq("status", v);
     const [e, o, t] = await Promise.all([cnt("enquiries", "new"), cnt("orders", "received"), cnt("technicians", "pending")]);
     set("newBadge", e.count); set("orderBadge", o.count); set("techBadge", t.count);
   } catch (x) {}
@@ -440,11 +463,11 @@ async function mutate(query){
 /* ---------- Overview ---------- */
 async function renderOverview(){
   const my = ++tok; loading();
-  const cnt = t => sb.from(t).select("id", { count:"exact" }).limit(1);
+  const cnt = (t, col) => sb.from(t).select(col || "id", { count:"exact" }).limit(1);
   const [nw, total, svc, prj, recent, ord, tch] = await Promise.all([
     cnt("enquiries").eq("status", "new"), cnt("enquiries"), cnt("services"), cnt("projects"),
     sb.from("enquiries").select("*").order("created_at", { ascending:false }).limit(5),
-    cnt("orders").eq("status", "received"), cnt("technicians").eq("status", "pending")
+    cnt("orders").eq("status", "received"), cnt("technicians", "user_id").eq("status", "pending")
   ]);
   if (my !== tok) return;
   const rows = recent.data || [];
