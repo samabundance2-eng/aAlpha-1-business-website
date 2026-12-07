@@ -91,10 +91,12 @@
   /* ---------- DASHBOARD ---------- */
   #app{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 69px)}
   aside{background:var(--bg2);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px}
-  .nav{display:flex;gap:12px;align-items:center;padding:11px 14px;border-radius:10px;color:var(--muted);font:500 14px Inter,sans-serif;cursor:pointer;border:0;border-left:3px solid transparent;background:none;text-align:left;width:100%}
+  button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .nav{display:flex;flex:none;gap:12px;align-items:center;height:44px;padding:0 14px;border-radius:10px;color:var(--muted);font:500 14px/1 Inter,sans-serif;cursor:pointer;border:0;border-left:3px solid transparent;background:none;text-align:left;width:100%;user-select:none;-webkit-user-select:none;transform:none!important}
+  .nav .ni{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .nav:hover{background:var(--panel2);color:var(--text)}
   .nav.active{background:var(--panel);color:var(--text);border-left-color:var(--red)}
-  .nav .badge{margin-left:auto;background:var(--red);color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px}
+  .nav .badge{margin-left:auto;flex:none;background:var(--red);color:#fff;font-size:11px;font-weight:700;line-height:20px;height:20px;min-width:20px;text-align:center;border-radius:99px;padding:0 6px}
   .spacer{flex:1}
   main{padding:30px 34px;overflow:auto;min-width:0}
   .top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:26px;gap:12px;flex-wrap:wrap}
@@ -212,13 +214,16 @@
 <!-- ============ DASHBOARD ============ -->
 <div id="app" class="hidden">
   <aside>
-    <button class="nav active" data-view="overview">▦ &nbsp;Overview</button>
-    <button class="nav" data-view="enquiries">✉ &nbsp;Enquiries <span class="badge hidden" id="newBadge">0</span></button>
-    <button class="nav" data-view="services">🛠 &nbsp;Services</button>
-    <button class="nav" data-view="projects">☰ &nbsp;Projects</button>
-    <button class="nav" data-view="settings">⚙ &nbsp;Settings</button>
+    <button class="nav active" data-view="overview"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Overview</span></button>
+    <button class="nav" data-view="orders"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg><span>Orders</span><span class="badge hidden" id="orderBadge">0</span></button>
+    <button class="nav" data-view="enquiries"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Enquiries</span><span class="badge hidden" id="newBadge">0</span></button>
+    <button class="nav" data-view="services"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Services</span></button>
+    <button class="nav" data-view="projects"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>Projects</span></button>
+    <button class="nav" data-view="trainings"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg><span>Trainings</span></button>
+    <button class="nav" data-view="technicians"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Technicians</span><span class="badge hidden" id="techBadge">0</span></button>
+    <button class="nav" data-view="settings"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span>Settings</span></button>
     <div class="spacer"></div>
-    <button class="nav" id="logout">⎋ &nbsp;Sign out</button>
+    <button class="nav" id="logout"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Sign out</span></button>
   </aside>
   <main>
     <div class="top">
@@ -386,7 +391,7 @@ $("loginForm").addEventListener("submit", async e => {
 
 /* ---------- app shell ---------- */
 let currentUser = null, currentView = "overview", tok = 0;
-const TITLES = { overview:"Overview", enquiries:"Enquiries", services:"Services", projects:"Projects", settings:"Settings" };
+const TITLES = { overview:"Overview", orders:"Orders", enquiries:"Enquiries", services:"Services", projects:"Projects", trainings:"Trainings", technicians:"Technicians", settings:"Settings" };
 
 function showApp(user){
   currentUser = user;
@@ -400,7 +405,7 @@ function go(view){
   currentView = view;
   document.querySelectorAll(".nav[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
   $("viewTitle").textContent = TITLES[view];
-  ({ overview:renderOverview, enquiries:renderEnquiries, services:renderServices, projects:renderProjects, settings:renderSettings })[view]();
+  ({ overview:renderOverview, orders:renderOrders, enquiries:renderEnquiries, services:renderServices, projects:renderProjects, trainings:renderTrainings, technicians:renderTechnicians, settings:renderSettings })[view]();
 }
 function closeNav(){ document.body.classList.remove("nav-open"); }
 document.querySelectorAll(".nav[data-view]").forEach(b => b.addEventListener("click", () => { go(b.dataset.view); closeNav(); }));
@@ -410,10 +415,12 @@ window.addEventListener("resize", () => { if (window.innerWidth > 900) closeNav(
 $("logout").addEventListener("click", async () => { await sb.auth.signOut(); showLogin(); });
 
 async function refreshBadge(){
-  const { count } = await sb.from("enquiries").select("id", { count:"exact", head:true }).eq("status", "new");
-  const b = $("newBadge");
-  b.textContent = count || 0;
-  b.classList.toggle("hidden", !count);
+  try {
+    const set = (id, n) => { const b = $(id); if (!b) return; b.textContent = n || 0; b.classList.toggle("hidden", !n); };
+    const cnt = (t, v) => sb.from(t).select("id", { count:"exact", head:true }).eq("status", v);
+    const [e, o, t] = await Promise.all([cnt("enquiries", "new"), cnt("orders", "received"), cnt("technicians", "pending")]);
+    set("newBadge", e.count); set("orderBadge", o.count); set("techBadge", t.count);
+  } catch (x) {}
 }
 function loading(){ $("view").innerHTML = '<div class="panel muted">Loading…</div>'; }
 function showError(err){
@@ -434,9 +441,10 @@ async function mutate(query){
 async function renderOverview(){
   const my = ++tok; loading();
   const cnt = t => sb.from(t).select("id", { count:"exact" }).limit(1);
-  const [nw, total, svc, prj, recent] = await Promise.all([
+  const [nw, total, svc, prj, recent, ord, tch] = await Promise.all([
     cnt("enquiries").eq("status", "new"), cnt("enquiries"), cnt("services"), cnt("projects"),
-    sb.from("enquiries").select("*").order("created_at", { ascending:false }).limit(5)
+    sb.from("enquiries").select("*").order("created_at", { ascending:false }).limit(5),
+    cnt("orders").eq("status", "received"), cnt("technicians").eq("status", "pending")
   ]);
   if (my !== tok) return;
   const rows = recent.data || [];
@@ -445,13 +453,17 @@ async function renderOverview(){
   if (total.error || recent.error) probs.push("enquiries");
   if (svc.error) probs.push("services");
   if (prj.error) probs.push("projects");
-  const warn = probs.length ? '<div class="msg warn">Not set up yet, or cannot be read: <b>' + probs.join(", ") + '</b>. Run <b>supabase-complete-setup.sql</b> in the Supabase project this site is connected to (see Settings), then refresh.</div>' : "";
+  if (ord.error) probs.push("orders");
+  if (tch.error) probs.push("technicians");
+  const warn = probs.length ? '<div class="msg warn">Not set up yet, or cannot be read: <b>' + probs.join(", ") + '</b>. Run the setup SQL files (<b>supabase-complete-setup.sql</b>, then <b>supabase-app-setup.sql</b>) in the Supabase project this site is connected to (see Settings), then refresh.</div>' : "";
   $("view").innerHTML = warn +
     '<div class="stats">' +
       '<div class="stat"><small>New enquiries</small><b>' + num(nw) + '</b></div>' +
       '<div class="stat"><small>Total enquiries</small><b>' + num(total) + '</b></div>' +
       '<div class="stat"><small>Services</small><b>' + num(svc) + '</b></div>' +
       '<div class="stat"><small>Projects</small><b>' + num(prj) + '</b></div>' +
+      '<div class="stat"><small>New orders</small><b>' + num(ord) + '</b></div>' +
+      '<div class="stat"><small>Technicians to approve</small><b>' + num(tch) + '</b></div>' +
     '</div>' +
     '<div class="panel"><h3>Latest enquiries</h3>' +
     (rows.length
@@ -653,6 +665,176 @@ function projectForm(p){
       if (file && p && p.image_url) await removePhoto(p.image_url);
       closeModal(); toast("Project saved"); renderProjects();
     } catch (err) { fail(err.message); }
+  });
+}
+
+/* ---------- Orders ---------- */
+const ORDER_STATUS = { received:"New", assigned:"Assigned", on_the_way:"On the way", in_progress:"In progress", completed:"Completed", cancelled:"Cancelled" };
+const ORDER_PILL   = { received:"wait", assigned:"ok", on_the_way:"ok", in_progress:"ok", completed:"ok", cancelled:"off" };
+const ORDER_TYPE   = { home:"Home visit", online:"Online", training:"Training" };
+const money = n => (n == null || n === "") ? "—" : "₦" + Number(n).toLocaleString("en-NG", { maximumFractionDigits:2 });
+const refOf = id => String(id).slice(0, 8).toUpperCase();
+const ordPill = s => '<span class="pill ' + (ORDER_PILL[s] || "off") + '">' + esc(ORDER_STATUS[s] || s) + '</span>';
+let orderFilter = "all";
+async function renderOrders(){
+  const my = ++tok; loading();
+  const [o, p, t] = await Promise.all([
+    sb.from("orders").select("*").order("created_at", { ascending:false }).limit(300),
+    sb.from("profiles").select("*"),
+    sb.from("technicians").select("*").eq("status", "approved")
+  ]);
+  if (my !== tok) return;
+  if (o.error) return showError(o.error);
+  const people = new Map((p.data || []).map(x => [x.user_id, x]));
+  const techs = (t.data || []).map(x => ({ id:x.user_id, name:(people.get(x.user_id) || {}).full_name || "Technician", phone:(people.get(x.user_id) || {}).phone || "" }));
+  const rows = o.data || [];
+  const ACTIVE = ["assigned", "on_the_way", "in_progress"];
+  const match = { all:() => true, received:r => r.status === "received", active:r => ACTIVE.includes(r.status), completed:r => r.status === "completed", cancelled:r => r.status === "cancelled" };
+  const labels = { all:"All", received:"New", active:"Active", completed:"Completed", cancelled:"Cancelled" };
+  const cname = r => r.customer_name || (people.get(r.customer_id) || {}).full_name || "—";
+
+  function draw(){
+    const list = rows.filter(match[orderFilter]);
+    $("view").innerHTML =
+      '<div class="toolbar"><div class="tabs">' + Object.keys(labels).map(f => '<button class="tab' + (f === orderFilter ? " active" : "") + '" data-f="' + f + '">' + labels[f] + ' (' + rows.filter(match[f]).length + ')</button>').join("") + '</div></div><div class="panel">' +
+      (list.length
+        ? '<div class="tablewrap"><table><thead><tr><th>Ref</th><th>Customer</th><th>Order</th><th>Type</th><th>Status</th><th>Price</th><th>Paid</th><th>When</th></tr></thead><tbody>' +
+          list.map(r => '<tr class="clickable" data-id="' + esc(r.id) + '"><td>' + refOf(r.id) + '</td><td>' + esc(cname(r)) + '</td><td class="trunc">' + esc(r.title) + '</td><td>' + esc(ORDER_TYPE[r.order_type] || "") + '</td><td>' + ordPill(r.status) + '</td><td>' + money(r.price) + '</td><td>' +
+            (r.payment_status === "paid" ? '<span class="pill ok">Paid</span>' : '<span class="pill off">Unpaid</span>') + '</td><td>' + ago(r.created_at) + '</td></tr>').join("") + '</tbody></table></div>'
+        : '<div class="empty">' + (rows.length ? "Nothing in this tab." : "No orders yet. They appear here when customers order in the app.") + '</div>') + '</div>';
+    document.querySelectorAll("#view .tab").forEach(b => b.addEventListener("click", () => { orderFilter = b.dataset.f; draw(); }));
+    document.querySelectorAll("#view tr[data-id]").forEach(tr => tr.addEventListener("click", () => openOrder(rows.find(r => r.id === tr.dataset.id))));
+  }
+
+  function openOrder(r){
+    if (!r) return;
+    const cust = people.get(r.customer_id) || {};
+    const phone = r.contact_phone || cust.phone || "";
+    const opts = techs.slice();
+    if (r.technician_id && !opts.some(x => x.id === r.technician_id)) opts.push({ id:r.technician_id, name:(r.technician_name || "Technician") + " (not approved)", phone:"" });
+    openModal(
+      '<h3>Order ' + refOf(r.id) + '</h3>' +
+      '<div class="kv"><span>Customer</span><span>' + esc(cname(r)) + '</span><span>Phone</span><span>' + esc(phone || "—") + '</span>' +
+      '<span>Type</span><span>' + esc(ORDER_TYPE[r.order_type] || "") + '</span><span>Order</span><span>' + esc(r.title) + '</span>' +
+      '<span>Placed</span><span>' + esc(fullDate(r.created_at)) + '</span>' +
+      (r.preferred_date ? '<span>Preferred date</span><span>' + esc(r.preferred_date) + '</span>' : '') +
+      (r.address ? '<span>Address</span><span>' + esc(r.address) + '</span>' : '') + '</div>' +
+      (r.details ? '<div class="msgbox">' + esc(r.details) + '</div>' : '') +
+      '<form id="mform" style="margin-top:16px"><div id="mmsg"></div>' +
+      '<div class="field"><label for="o_tech">Technician</label><select id="o_tech"><option value="">— None —</option>' + opts.map(x => '<option value="' + esc(x.id) + '"' + (x.id === r.technician_id ? " selected" : "") + '>' + esc(x.name) + (x.phone ? " · " + esc(x.phone) : "") + '</option>').join("") + '</select></div>' +
+      '<div class="field"><label for="o_status">Status</label><select id="o_status">' + Object.keys(ORDER_STATUS).map(s => '<option value="' + s + '"' + (s === r.status ? " selected" : "") + '>' + ORDER_STATUS[s] + '</option>').join("") + '</select></div>' +
+      '<div class="field"><label for="o_price">Price (₦)</label><input id="o_price" type="number" min="0" step="0.01" placeholder="Not set yet" value="' + esc(r.price == null ? "" : r.price) + '"></div>' +
+      '<div class="field"><label for="o_paid">Payment</label><select id="o_paid"><option value="unpaid"' + (r.payment_status !== "paid" ? " selected" : "") + '>Not paid yet</option><option value="paid"' + (r.payment_status === "paid" ? " selected" : "") + '>Paid (money received)</option></select></div>' +
+      '<div class="acts"><button type="button" class="ghost" id="mClose">Close</button>' +
+      (phone ? '<a class="ghost" href="tel:' + esc(phone) + '">Call</a><a class="ghost" href="https://wa.me/' + waNumber(phone) + '" target="_blank" rel="noopener">WhatsApp</a>' : "") +
+      '<button class="btn inline" id="mSave" type="submit">Save</button></div></form>');
+    $("mClose").addEventListener("click", closeModal);
+    $("o_tech").addEventListener("change", () => { if ($("o_tech").value && $("o_status").value === "received") $("o_status").value = "assigned"; });
+    $("mform").addEventListener("submit", async e => {
+      e.preventDefault();
+      const btn = $("mSave"), fail = m => { $("mmsg").innerHTML = '<div class="msg err">' + esc(m) + '</div>'; btn.disabled = false; btn.textContent = "Save"; };
+      const techNew = $("o_tech").value || null, techOld = r.technician_id || null, status = $("o_status").value;
+      if (ACTIVE.includes(status) && !techNew) return fail("Pick a technician first, or set the status back to New.");
+      btn.disabled = true; btn.textContent = "Saving…";
+      try {
+        if (techNew !== techOld) { const res = await sb.rpc("admin_assign_order", { p_id:r.id, p_tech:techNew }); if (res.error) throw res.error; }
+        const upd = { status, price:$("o_price").value === "" ? null : Number($("o_price").value), payment_status:$("o_paid").value };
+        await mutate(sb.from("orders").update(upd).eq("id", r.id).select("id"));
+        closeModal(); toast("Order saved"); renderOrders(); refreshBadge();
+      } catch (err) { fail(err.message); }
+    });
+  }
+  draw();
+}
+
+/* ---------- Technicians ---------- */
+let techFilter = "pending";
+async function renderTechnicians(){
+  const my = ++tok; loading();
+  const [t, p] = await Promise.all([ sb.from("technicians").select("*").order("created_at", { ascending:false }), sb.from("profiles").select("*") ]);
+  if (my !== tok) return;
+  if (t.error) return showError(t.error);
+  const people = new Map((p.data || []).map(x => [x.user_id, x]));
+  const rows = (t.data || []).map(x => ({ ...x, name:(people.get(x.user_id) || {}).full_name || "Unknown", phone:(people.get(x.user_id) || {}).phone || "" }));
+  const labels = { pending:"To approve", approved:"Approved", rejected:"Not approved", all:"All" };
+  const TP = { pending:"wait", approved:"ok", rejected:"off" }, TL = { pending:"To approve", approved:"Approved", rejected:"Not approved" };
+  function draw(){
+    const list = techFilter === "all" ? rows : rows.filter(r => r.status === techFilter);
+    const n = f => f === "all" ? rows.length : rows.filter(r => r.status === f).length;
+    $("view").innerHTML =
+      '<div class="toolbar"><div class="tabs">' + Object.keys(labels).map(f => '<button class="tab' + (f === techFilter ? " active" : "") + '" data-f="' + f + '">' + labels[f] + ' (' + n(f) + ')</button>').join("") + '</div></div><div class="panel">' +
+      (list.length
+        ? '<div class="tablewrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Area</th><th>Skills</th><th>Status</th><th>Applied</th><th></th></tr></thead><tbody>' +
+          list.map(r => '<tr><td><b>' + esc(r.name) + '</b></td><td>' + esc(r.phone || "—") + '</td><td class="trunc">' + esc(r.area) + '</td><td class="trunc">' + esc(r.skills) + '</td><td><span class="pill ' + TP[r.status] + '">' + TL[r.status] + '</span></td><td>' + ago(r.created_at) + '</td>' +
+            '<td class="actions"><button class="ghost" data-view-id="' + esc(r.user_id) + '">Details</button>' +
+            (r.status !== "approved" ? '<button class="ghost" data-set="approved" data-id="' + esc(r.user_id) + '">Approve</button>' : "") +
+            (r.status !== "rejected" ? '<button class="ghost danger" data-set="rejected" data-id="' + esc(r.user_id) + '">' + (r.status === "approved" ? "Suspend" : "Reject") + '</button>' : "") + '</td></tr>').join("") + '</tbody></table></div>'
+        : '<div class="empty">' + (rows.length ? "Nobody in this tab." : "No technician applications yet.") + '</div>') + '</div>';
+    document.querySelectorAll("#view .tab").forEach(b => b.addEventListener("click", () => { techFilter = b.dataset.f; draw(); }));
+    document.querySelectorAll("#view [data-set]").forEach(b => b.addEventListener("click", async () => {
+      try { await mutate(sb.from("technicians").update({ status:b.dataset.set }).eq("user_id", b.dataset.id).select("user_id")); toast(b.dataset.set === "approved" ? "Technician approved" : "Technician not approved"); renderTechnicians(); refreshBadge(); }
+      catch (e) { toast(e.message, "err"); }
+    }));
+    document.querySelectorAll("#view [data-view-id]").forEach(b => b.addEventListener("click", () => {
+      const r = rows.find(x => x.user_id === b.dataset.viewId);
+      openModal('<h3>' + esc(r.name) + '</h3><div class="kv"><span>Status</span><span>' + TL[r.status] + '</span><span>Phone</span><span>' + esc(r.phone || "—") + '</span><span>Area</span><span>' + esc(r.area) + '</span><span>Applied</span><span>' + esc(fullDate(r.created_at)) + '</span></div>' +
+        '<label>Skills</label><div class="msgbox">' + esc(r.skills) + '</div>' + (r.experience ? '<label style="margin-top:12px">Experience</label><div class="msgbox">' + esc(r.experience) + '</div>' : "") +
+        '<div class="acts"><button class="ghost danger" id="mRemove" type="button">Remove</button>' + (r.phone ? '<a class="ghost" href="tel:' + esc(r.phone) + '">Call</a><a class="ghost" href="https://wa.me/' + waNumber(r.phone) + '" target="_blank" rel="noopener">WhatsApp</a>' : "") + '<button class="btn inline" id="mClose" type="button">Close</button></div>');
+      $("mClose").addEventListener("click", closeModal);
+      $("mRemove").addEventListener("click", async () => {
+        if (!confirm("Remove this technician record? They can apply again.")) return;
+        try { await mutate(sb.from("technicians").delete().eq("user_id", r.user_id).select("user_id")); closeModal(); toast("Removed"); renderTechnicians(); refreshBadge(); } catch (e) { toast(e.message, "err"); }
+      });
+    }));
+  }
+  draw();
+}
+
+/* ---------- Trainings ---------- */
+async function renderTrainings(){
+  const my = ++tok; loading();
+  const { data, error } = await sb.from("trainings").select("*").order("sort_order").order("created_at");
+  if (my !== tok) return;
+  if (error) return showError(error);
+  const rows = data || [];
+  $("view").innerHTML =
+    '<div class="toolbar"><span class="muted">' + rows.length + ' training' + (rows.length === 1 ? "" : "s") + '</span><button class="btn inline" id="addBtn">+ Add training</button></div><div class="panel">' +
+    (rows.length
+      ? '<div class="tablewrap"><table><thead><tr><th>#</th><th>Title</th><th>Schedule</th><th>Price</th><th>Seats</th><th>Shown</th><th></th></tr></thead><tbody>' +
+        rows.map(x => '<tr><td>' + esc(x.sort_order) + '</td><td><b>' + esc(x.title) + '</b></td><td class="trunc">' + esc(x.schedule || "—") + '</td><td>' + money(x.price) + '</td><td>' + (x.seats == null ? "—" : esc(x.seats)) + '</td><td><span class="pill ' + (x.visible ? "ok" : "off") + '">' + (x.visible ? "Visible" : "Hidden") + '</span></td>' +
+          '<td class="actions"><button class="ghost" data-edit="' + esc(x.id) + '">Edit</button><button class="ghost danger" data-del="' + esc(x.id) + '">Delete</button></td></tr>').join("") + '</tbody></table></div>'
+      : '<div class="empty">No trainings yet. Click "Add training" to offer your first course.</div>') + '</div>';
+  $("addBtn").addEventListener("click", () => trainingForm(null));
+  document.querySelectorAll("#view [data-edit]").forEach(b => b.addEventListener("click", () => trainingForm(rows.find(x => x.id === b.dataset.edit))));
+  document.querySelectorAll("#view [data-del]").forEach(b => b.addEventListener("click", async () => {
+    const x = rows.find(y => y.id === b.dataset.del);
+    if (!confirm('Delete "' + x.title + '"? Orders already placed for it are kept.')) return;
+    try { await mutate(sb.from("trainings").delete().eq("id", x.id).select("id")); toast("Training deleted"); renderTrainings(); } catch (e) { toast(e.message, "err"); }
+  }));
+}
+function trainingForm(x){
+  const v = x || { title:"", description:"", schedule:"", price:null, seats:null, sort_order:0, visible:true };
+  openModal(
+    '<h3>' + (x ? "Edit" : "Add") + ' training</h3><form id="mform"><div id="mmsg"></div>' +
+    '<div class="field"><label for="f_title">Title</label><input id="f_title" required maxlength="160" value="' + esc(v.title) + '"></div>' +
+    '<div class="field"><label for="f_desc">Description</label><textarea id="f_desc" maxlength="2000">' + esc(v.description || "") + '</textarea></div>' +
+    '<div class="field"><label for="f_sched">When and where</label><input id="f_sched" maxlength="200" placeholder="e.g. 12 to 16 Jan 2027, Uyo" value="' + esc(v.schedule || "") + '"></div>' +
+    '<div class="field"><label for="f_price">Price (₦)</label><input id="f_price" type="number" min="0" step="0.01" value="' + esc(v.price == null ? "" : v.price) + '"></div>' +
+    '<div class="field"><label for="f_seats">Seats (optional)</label><input id="f_seats" type="number" min="0" step="1" value="' + esc(v.seats == null ? "" : v.seats) + '"></div>' +
+    '<div class="field"><label for="f_order">Order (small numbers show first)</label><input id="f_order" type="number" value="' + esc(v.sort_order) + '"></div>' +
+    '<div class="field"><label class="check"><input id="f_vis" type="checkbox"' + (v.visible ? " checked" : "") + '> Open for booking in the app</label></div>' +
+    '<div class="acts"><button type="button" class="ghost" id="mCancel">Cancel</button><button class="btn inline" id="mSave" type="submit">Save</button></div></form>');
+  $("mCancel").addEventListener("click", closeModal);
+  $("mform").addEventListener("submit", async e => {
+    e.preventDefault();
+    const btn = $("mSave"); btn.disabled = true; btn.textContent = "Saving…";
+    const payload = { title:$("f_title").value.trim(), description:$("f_desc").value.trim() || null, schedule:$("f_sched").value.trim() || null,
+      price:$("f_price").value === "" ? null : Number($("f_price").value), seats:$("f_seats").value === "" ? null : parseInt($("f_seats").value, 10),
+      sort_order:parseInt($("f_order").value, 10) || 0, visible:$("f_vis").checked };
+    try {
+      await mutate(x ? sb.from("trainings").update(payload).eq("id", x.id).select("id") : sb.from("trainings").insert(payload).select("id"));
+      closeModal(); toast("Training saved"); renderTrainings();
+    } catch (err) { $("mmsg").innerHTML = '<div class="msg err">' + esc(err.message) + '</div>'; btn.disabled = false; btn.textContent = "Save"; }
   });
 }
 
