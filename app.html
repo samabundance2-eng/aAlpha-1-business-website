@@ -164,6 +164,29 @@
   .toast.show{opacity:1;transform:translate(-50%,0)}
   .toast.err{border-left-color:var(--red)}
   @media(min-width:761px){.toast{bottom:28px}}
+
+  /* ---- extra polish: motion and feedback only (colours and logo unchanged) ---- */
+  @media (prefers-reduced-motion:no-preference){
+    .scard,.ocard,.citem,.panel,.stat,.pcard,.btn,.ghost,.tab,.nav,.cartbtn,.theme,tr[data-id]{transition:transform .18s ease,box-shadow .2s ease,border-color .2s ease,background-color .2s ease,filter .15s ease}
+    @keyframes a1in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+    @keyframes a1pop{0%{transform:scale(1)}50%{transform:scale(1.25)}100%{transform:scale(1)}}
+    #root>*,#view>*{animation:a1in .4s cubic-bezier(.2,.7,.2,1) both}
+    .scard,.ocard,.citem,.stat,.pcard{animation:a1in .45s cubic-bezier(.2,.7,.2,1) both}
+    .scard:nth-child(2),.ocard:nth-child(2),.citem:nth-child(2),.stat:nth-child(2),.pcard:nth-child(2){animation-delay:.05s}
+    .scard:nth-child(3),.ocard:nth-child(3),.citem:nth-child(3),.stat:nth-child(3),.pcard:nth-child(3){animation-delay:.1s}
+    .scard:nth-child(4),.ocard:nth-child(4),.citem:nth-child(4),.stat:nth-child(4),.pcard:nth-child(4){animation-delay:.15s}
+    .scard:nth-child(n+5),.ocard:nth-child(n+5),.stat:nth-child(n+5),.pcard:nth-child(n+5){animation-delay:.2s}
+    .cartcount{animation:a1pop .35s ease}
+    .btn:active,.ghost:active,.tab:active,.nav:active,.cartbtn:active{transform:scale(.96)}
+  }
+  @media (hover:hover){
+    .scard:hover,.ocard:hover,.stat:hover,.pcard:hover,.citem:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.30);border-color:var(--red)}
+    .btn:hover{filter:brightness(1.12);transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.28)}
+    .ghost:hover,.tab:hover,.nav:hover{border-color:var(--red)}
+    tr[data-id]:hover{background:rgba(127,127,127,.12)}
+  }
+  .ocard,.scard,.pcard,tr[data-id]{cursor:pointer}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(220,38,38,.22)}
 </style>
 </head>
 <body>
@@ -651,7 +674,7 @@ function renderAccount(){
     '<form class="panel" id="pwForm" style="max-width:520px"><h3>Change password</h3><div id="pwMsg"></div>' + pwField("np1", "New password (8+ characters)", "new-password") + pwField("np2", "Confirm new password", "new-password") +
     '<button class="btn" id="pwBtn" type="submit">Update password</button></form>' +
     '<div class="panel" style="max-width:520px"><h3>Get the app</h3>' + installBlock() + '</div>' +
-    '<div class="panel" style="max-width:520px"><div class="row"><a class="ghost" href="index.html">Back to website</a>' + (state.isAdmin ? '<a class="ghost" href="admin/">Open admin</a>' : '') + '<button class="ghost danger" id="outBtn" type="button">Sign out</button></div></div></div>');
+    '<div class="panel" style="max-width:520px"><div class="row"><a class="ghost" href="index.html">Back to website</a>' + '<button class="ghost danger" id="outBtn" type="button">Sign out</button></div></div></div>');
   $("np1").setAttribute("minlength", "8"); $("np2").setAttribute("minlength", "8");
   const ib = $("installBtn"); if (ib) ib.addEventListener("click", doInstall);
   $("outBtn").addEventListener("click", signOut);
