@@ -65,7 +65,7 @@
   [data-theme="light"] .moon{display:none}
 
   /* ---------- tabs: bottom bar on phones, top bar on bigger screens ---------- */
-  #tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;display:grid;grid-template-columns:repeat(5,1fr);background:var(--header);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  #tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;display:grid;grid-template-columns:repeat(6,1fr);background:var(--header);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
   .tab{border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:52px;font:600 11px/1 Inter,sans-serif;cursor:pointer;border-radius:10px;position:relative}
   .tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .tab.on{color:var(--red)}
@@ -212,6 +212,8 @@
   .chatform{display:flex;gap:8px;margin-top:10px}
   .chatform input{flex:1}
 
+  .tab span{white-space:nowrap}
+  @media(max-width:380px){.tab{font-size:10.5px}}
 </style>
 </head>
 <body>
@@ -231,7 +233,8 @@
 <nav id="tabs" class="hidden" aria-label="App sections">
   <button class="tab" data-view="services" type="button"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Services</span></button>
   <button class="tab" data-view="training" type="button"><svg viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg><span>Training</span></button>
-  <button class="tab" data-view="orders" type="button"><svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg><span>My orders</span></button>
+  <button class="tab" data-view="orders" type="button"><svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg><span>Orders</span></button>
+  <button class="tab" data-view="messages" type="button"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Messages</span><i class="dot hidden" id="msgDot">0</i></button>
   <button class="tab" data-view="work" type="button"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg><span>Work</span></button>
   <button class="tab" data-view="account" type="button"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Account</span></button>
 </nav>
@@ -302,7 +305,7 @@ function openModal(html){
   $("modalRoot").innerHTML = '<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true">' + html + '</div></div>';
   $("mbg").addEventListener("mousedown", e => { if (e.target.id === "mbg") closeModal(); });
 }
-function closeModal(){ if (typeof chatTimer !== "undefined") clearInterval(chatTimer); $("modalRoot").innerHTML = ""; }
+function closeModal(){ if (typeof chatTimer !== "undefined") clearInterval(chatTimer); $("modalRoot").innerHTML = ""; const h = window.__afterClose; window.__afterClose = null; if (typeof h === "function") h(); }
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 const msgBox = (id, type, text) => { const el = $(id); if (el) el.innerHTML = text ? '<div class="msg ' + type + '">' + esc(text) + '</div>' : ""; };
 
@@ -335,7 +338,7 @@ function failView(err){
 /* ================= SIGN IN / CREATE ACCOUNT ================= */
 let authMode = "signin";
 function showAuth(mode){
-  authMode = mode; state.user = null; state.profile = null; state.tech = undefined; state.cart = []; stopPoll();
+  authMode = mode; state.user = null; state.profile = null; state.tech = undefined; state.cart = []; stopPoll(); clearInterval(window.__dotT);
   $("tabs").classList.add("hidden"); $("cartBtn").classList.add("hidden");
   const m = {
     signin:   { t:"Welcome", s:"Sign in to order services and track your jobs.", b:"Sign in" },
@@ -411,7 +414,7 @@ async function start(user){
   if (!prof) return showProfileForm();
   const adm = await sb.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
   state.isAdmin = !adm.error && !!adm.data;
-  state.cart = loadCart(); updateCartBadge();
+  state.cart = loadCart(); updateCartBadge(); refreshMsgDot(); clearInterval(window.__dotT); window.__dotT = setInterval(() => { if (!document.hidden) refreshMsgDot(); }, 45000);
   $("tabs").classList.remove("hidden"); $("cartBtn").classList.remove("hidden");
   go("services");
 }
@@ -432,13 +435,14 @@ function showProfileForm(){
 async function signOut(){ stopPoll(); await sb.auth.signOut(); showAuth("signin"); }
 
 /* ================= NAVIGATION ================= */
-const VIEWS = { services:renderServices, training:renderTraining, orders:renderOrders, work:renderWork, account:renderAccount, cart:renderCart };
+const VIEWS = { services:renderServices, training:renderTraining, orders:renderOrders, messages:renderMessages, work:renderWork, account:renderAccount, cart:renderCart };
 function go(v){
   if (!VIEWS[v]) v = "services";
   state.view = v; stopPoll(); closeModal();
   document.querySelectorAll("#tabs .tab").forEach(t => t.classList.toggle("on", t.dataset.view === v));
   window.scrollTo(0, 0);
   VIEWS[v]();
+  if (v !== "messages") refreshMsgDot();
 }
 document.querySelectorAll("#tabs .tab").forEach(t => t.addEventListener("click", () => go(t.dataset.view)));
 $("cartBtn").addEventListener("click", () => go("cart"));
@@ -642,7 +646,7 @@ function orderDetail(o){
     '<div class="acts">' + (o.status === "received" ? '<button class="ghost danger" id="cancelOrder" type="button">Cancel order</button>' : '') +
     '<button class="btn sm" id="closeM" type="button">Close</button></div>');
   $("closeM").addEventListener("click", closeModal);
-  chatInit(o.id);
+  chatInit(o.id); markRead(o.id);
   const c = $("cancelOrder");
   if (c) c.addEventListener("click", async () => {
     if (!confirm("Cancel this order?")) return;
@@ -704,7 +708,7 @@ async function renderWork(silent){
     const o = rows.find(x => x.id === b.dataset.chat); if (!o) return;
     openModal('<h3>' + esc(o.title) + '</h3><div class="muted small">Customer: ' + esc(o.customer_name || "") + ' · Ref ' + ref(o.id) + '</div>' + chatHTML(o.status !== "cancelled", "The customer and our team can see this conversation. Do not share the customer's details outside the app.") +
       '<div class="acts"><button class="btn sm" id="closeM" type="button">Close</button></div>');
-    $("closeM").addEventListener("click", closeModal); chatInit(o.id);
+    $("closeM").addEventListener("click", closeModal); chatInit(o.id); markRead(o.id);
   }));
   document.querySelectorAll("#root [data-job]").forEach(b => b.addEventListener("click", async () => {
     b.disabled = true;
@@ -713,6 +717,55 @@ async function renderWork(silent){
     toast("Updated"); renderWork();
   }));
   startPoll(() => renderWork(true));
+}
+
+/* ================= MESSAGES (inbox) ================= */
+const readKey = () => "a1-read-" + (state.user ? state.user.id : "x");
+function readMap(){ try { return JSON.parse(localStorage.getItem(readKey()) || "{}") || {}; } catch (e) { return {}; } }
+function markRead(orderId){ const m = readMap(); m[orderId] = new Date().toISOString(); try { localStorage.setItem(readKey(), JSON.stringify(m)); } catch (e) {} refreshMsgDot(); }
+function unreadOrders(msgs){
+  const rd = readMap(), seen = new Set(), out = new Set();
+  msgs.forEach(m => { if (seen.has(m.order_id)) return; seen.add(m.order_id); if (m.sender_id !== state.user.id && (!rd[m.order_id] || m.created_at > rd[m.order_id])) out.add(m.order_id); });
+  return out;
+}
+async function refreshMsgDot(){
+  if (!state.user) return;
+  try {
+    const { data, error } = await sb.from("order_messages").select("id,order_id,sender_id,created_at").order("created_at", { ascending:false }).limit(200);
+    const dot = $("msgDot"); if (!dot) return;
+    const n = error ? 0 : unreadOrders(data || []).size;
+    dot.textContent = n; dot.classList.toggle("hidden", !n);
+  } catch (e) {}
+}
+async function renderMessages(silent){
+  const my = ++tok; if (silent !== true) loading();
+  const [o, m] = await Promise.all([
+    sb.from("orders").select("*").order("created_at", { ascending:false }).limit(100),
+    sb.from("order_messages").select("id,order_id,sender_id,sender_role,sender_name,body,created_at").order("created_at", { ascending:false }).limit(300)
+  ]);
+  if (my !== tok) return;
+  if (o.error) return failView(o.error);
+  const orders = o.data || [], msgs = m.error ? [] : (m.data || []);
+  const last = new Map(); msgs.forEach(x => { if (!last.has(x.order_id)) last.set(x.order_id, x); });
+  const unread = unreadOrders(msgs);
+  const items = orders.map(od => ({ od, lm:last.get(od.order_id || od.id) })).sort((x, y) => String((y.lm && y.lm.created_at) || y.od.created_at).localeCompare(String((x.lm && x.lm.created_at) || x.od.created_at)));
+  view('<div class="wrap"><div class="pagehead"><div class="eyebrow">Inbox</div><h2>Messages</h2></div>' +
+    (items.length ? '<div class="olist">' + items.map(({ od, lm }) =>
+      '<div class="ocard" data-mid="' + esc(od.id) + '"><div class="otop"><b>' + esc(od.title) + '</b>' + (unread.has(od.id) ? '<span class="pill wait">New</span>' : pill(od.status)) + '</div>' +
+      '<div class="muted small" style="margin-top:4px">' + (od.technician_id === state.user.id ? "Job for " + esc(od.customer_name || "customer") : "Your order") + ' · Ref ' + ref(od.id) + '</div>' +
+      '<div class="small" style="margin-top:8px;' + (unread.has(od.id) ? "font-weight:700" : "") + '">' + (lm ? esc((lm.sender_id === state.user.id ? "You" : (lm.sender_role === "admin" ? "Alpha 1 Team" : (lm.sender_name || lm.sender_role))) + ": " + lm.body.slice(0, 90)) + (lm.body.length > 90 ? "…" : "") + ' <span class="muted">· ' + esc(ago(lm.created_at)) + '</span>' : '<span class="muted">No messages yet. Tap to write.</span>') + '</div></div>').join("") + '</div>'
+      : '<div class="panel"><div class="empty">No conversations yet. When you place an order, you can message our team here.<br><button class="btn" id="goShop" type="button">Browse services</button></div></div>') + '</div>');
+  const gs = $("goShop"); if (gs) gs.addEventListener("click", () => go("services"));
+  document.querySelectorAll("#root [data-mid]").forEach(c => c.addEventListener("click", () => {
+    const od = orders.find(x => x.id === c.dataset.mid); if (!od) return;
+    const mine = od.technician_id === state.user.id && od.customer_id !== state.user.id;
+    openModal('<h3>' + esc(od.title) + '</h3><div class="muted small">' + (mine ? "Customer: " + esc(od.customer_name || "") : "Ref " + ref(od.id)) + '</div>' +
+      chatHTML(od.status !== "cancelled", od.technician_name ? "Everyone on this order can see this conversation." : "Our team reads this and replies here.") +
+      '<div class="acts"><button class="btn sm" id="closeM" type="button">Close</button></div>');
+    $("closeM").addEventListener("click", closeModal); chatInit(od.id); markRead(od.id);
+    window.__afterClose = () => { if (state.view === "messages") renderMessages(true); };
+  }));
+  startPoll(() => renderMessages(true));
 }
 
 /* ================= ACCOUNT ================= */
