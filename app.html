@@ -187,6 +187,31 @@
   }
   .ocard,.scard,.pcard,tr[data-id]{cursor:pointer}
   input:focus,textarea:focus,select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(220,38,38,.22)}
+
+  /* ---- look (original text sizes, cleaner finish) ---- */
+  body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  h1,h2,h3,h4{font-weight:800;letter-spacing:-.015em}
+  .scard{padding:0;overflow:hidden;gap:0}
+  .scard h4{padding:14px 16px 0;margin:0;font-weight:700}
+  .scard p{padding:6px 16px 12px}
+  .scard .btn{margin:0 16px 16px;align-self:flex-start}
+  .scard.custom{padding:18px}
+  .scard.custom h4,.scard.custom p{padding-left:0;padding-right:0}
+  .scard.custom .btn{margin:0}
+  .simg{height:140px;background:linear-gradient(135deg,var(--panel2),var(--bg2));position:relative;overflow:hidden}
+  .simg img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
+  .simg.noimg::after{content:"";position:absolute;inset:0;margin:auto;width:42px;height:42px;opacity:.55;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e11d2e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.2-.6-.6-2.2z'/%3E%3C/svg%3E")}
+  @media (hover:hover){.scard:hover .simg img{transform:scale(1.06)}}
+  /* ---- messages ---- */
+  .chat{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px;height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+  .bub{max-width:82%;padding:9px 13px;border-radius:14px;font-size:15px;line-height:1.5;word-wrap:break-word;overflow-wrap:anywhere;white-space:pre-wrap}
+  .bub .who{font:700 11.5px Inter,sans-serif;opacity:.8;margin-bottom:2px}
+  .bub .when{font-size:11px;opacity:.65;margin-top:3px;text-align:right}
+  .bub.me{align-self:flex-end;background:var(--red);color:#fff;border-bottom-right-radius:4px}
+  .bub.them{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px}
+  .chatform{display:flex;gap:8px;margin-top:10px}
+  .chatform input{flex:1}
+
 </style>
 </head>
 <body>
@@ -277,7 +302,7 @@ function openModal(html){
   $("modalRoot").innerHTML = '<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true">' + html + '</div></div>';
   $("mbg").addEventListener("mousedown", e => { if (e.target.id === "mbg") closeModal(); });
 }
-function closeModal(){ $("modalRoot").innerHTML = ""; }
+function closeModal(){ if (typeof chatTimer !== "undefined") clearInterval(chatTimer); $("modalRoot").innerHTML = ""; }
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 const msgBox = (id, type, text) => { const el = $(id); if (el) el.innerHTML = text ? '<div class="msg ' + type + '">' + esc(text) + '</div>' : ""; };
 
@@ -419,6 +444,8 @@ document.querySelectorAll("#tabs .tab").forEach(t => t.addEventListener("click",
 $("cartBtn").addEventListener("click", () => go("cart"));
 
 /* ================= SERVICES ================= */
+const svcImg = u => u ? '<div class="simg"><img loading="lazy" alt="" src="' + esc(u) + '" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"></div>' :
+  '<div class="simg noimg"></div>';
 async function renderServices(){
   const my = ++tok; loading();
   const { data, error } = await sb.from("services").select("*").eq("visible", true).order("sort_order").order("created_at");
@@ -426,9 +453,9 @@ async function renderServices(){
   if (error) return failView(error);
   const rows = data || [];
   view('<div class="wrap"><div class="pagehead"><div class="eyebrow">Order a service</div><h2>What do you need done?</h2>' +
-    '<p>Add what you need to your cart, then check out. We save your order and open WhatsApp so our team can review it and connect you to a technician. You pay the technician directly.</p></div>' +
+    '<p>Add what you need to your cart, then check out. Our team reviews every order and connects you to a technician. You talk to them right here in the app and pay the technician directly.</p></div>' +
     '<div class="grid"><div class="scard custom"><h4>Something else?</h4><p>Describe the fault or the job in your own words and we will get back to you.</p><button class="btn sm" id="customBtn" type="button">Describe my problem</button></div>' +
-    rows.map(s => '<div class="scard"><h4>' + esc(s.title) + '</h4><p>' + esc(s.description || "") + '</p><button class="btn sm" data-sid="' + esc(s.id) + '" type="button">Add to cart</button></div>').join("") +
+    rows.map(s => '<div class="scard">' + svcImg(s.image_url) + '<h4>' + esc(s.title) + '</h4><p>' + esc(s.description || "") + '</p><button class="btn sm" data-sid="' + esc(s.id) + '" type="button">Add to cart</button></div>').join("") +
     '</div></div>');
   $("customBtn").addEventListener("click", () => orderForm({ kind:"custom" }));
   document.querySelectorAll("#root [data-sid]").forEach(b => b.addEventListener("click", () => orderForm({ kind:"service", service:rows.find(s => s.id === b.dataset.sid) })));
@@ -496,8 +523,8 @@ function renderCart(){
     '<div class="total"><span>' + (total ? "Known total" : "Total") + '</span><b>' + (total ? money(total) : "To be confirmed") + '</b></div>' +
     (unpriced ? '<p class="muted small" style="margin-bottom:12px">' + (total ? "Items without a price" : "Prices") + ' are confirmed by our team after we review your order.</p>' : '') +
     '<div class="field"><label for="c_phone">Phone number we can reach you on</label><input id="c_phone" type="tel" maxlength="40" required value="' + esc((state.profile && state.profile.phone) || "") + '"></div>' +
-    '<button class="btn block" id="cBtn" type="submit">Place order and message us on WhatsApp</button>' +
-    '<p class="muted small" style="margin-top:10px;line-height:1.5">Your order is saved and shown under My orders. Then WhatsApp opens with your order summary so our team can review it. Once a technician is assigned and the price is set, you will see a button to pay the technician on WhatsApp.</p></form></div>');
+    '<button class="btn block" id="cBtn" type="submit">Place order</button>' +
+    '<p class="muted small" style="margin-top:10px;line-height:1.5">Your order is saved under My orders, where you can message our team. Our team reviews it and connects you to a technician. When a price is set you agree payment with the technician in the same conversation.</p></form></div>');
   document.querySelectorAll("#root [data-rm]").forEach(b => b.addEventListener("click", () => { state.cart = state.cart.filter(x => x.id !== b.dataset.rm); saveCart(); renderCart(); }));
   $("cForm").addEventListener("submit", checkout);
 }
@@ -511,19 +538,15 @@ async function checkout(e){
     service_id: i.service_id, training_id: i.training_id, details: i.details, address: i.address, preferred_date: i.preferred_date
   }));
   const { data, error } = await sb.from("orders").insert(payload).select("id,title,price");
-  if (error) { msgBox("cMsg", "err", friendly(error)); btn.disabled = false; btn.textContent = "Place order and message us on WhatsApp"; return; }
+  if (error) { msgBox("cMsg", "err", friendly(error)); btn.disabled = false; btn.textContent = "Place order"; return; }
   const rows = data || [];
-  const lines = rows.map((r, k) => (k + 1) + ". " + r.title + " (Ref " + ref(r.id) + ") - " + (r.price != null ? money(r.price) : "price to be confirmed"));
-  const url = waLink("Hello Alpha 1 Technical Services, I have placed an order on your website. Please review it and connect me to a technician.\n\nName: " + state.profile.full_name + "\nPhone: " + phone + "\n\nOrder:\n" + lines.join("\n") + "\n\nThank you.");
   state.cart = []; saveCart();
-  orderPlaced(url, rows.length);
-  (window.__openUrl || (u => window.location.assign(u)))(url);
+  orderPlaced(rows.length);
 }
-function orderPlaced(url, n){
-  view('<div class="wrap"><div class="panel" style="max-width:520px;margin:0 auto;text-align:center"><div class="eyebrow">Order placed</div><h2 style="margin:8px 0 10px;font-size:24px">Thank you!</h2>' +
-    '<p class="muted">Your ' + (n === 1 ? "order has" : n + " orders have") + ' been saved. We are opening WhatsApp so our team can review it and connect you to a technician. When a technician is assigned, open My orders to pay them directly.</p>' +
-    '<p style="margin:18px 0 10px"><a class="btn block" href="' + esc(url) + '" target="_blank" rel="noopener">Open WhatsApp</a></p>' +
-    '<button class="ghost" id="seeOrders" type="button">View my orders</button></div></div>');
+function orderPlaced(n){
+  view('<div class="wrap"><div class="panel" style="max-width:520px;margin:0 auto;text-align:center"><div class="eyebrow">Order placed</div><h2 style="margin:8px 0 10px;font-size:26px">Thank you!</h2>' +
+    '<p class="muted">Your ' + (n === 1 ? "order has" : n + " orders have") + ' been saved. Our team will review it and connect you to a technician. You can message us on the order itself, and when a technician is assigned they join the same conversation.</p>' +
+    '<p style="margin:20px 0 0"><button class="btn block" id="seeOrders" type="button">Open my orders</button></p></div></div>');
   $("seeOrders").addEventListener("click", () => go("orders"));
 }
 
@@ -538,7 +561,7 @@ async function renderTraining(){
     (rows.length ? '<div class="grid">' + rows.map(t => '<div class="scard"><h4>' + esc(t.title) + '</h4>' +
       (t.schedule ? '<div><span class="pill info">' + esc(t.schedule) + '</span></div>' : '') + '<p>' + esc(t.description || "") + '</p>' +
       '<div class="row between"><b>' + (t.price != null ? money(t.price) : "Price on request") + '</b><button class="btn sm" data-tid="' + esc(t.id) + '" type="button">Add to cart</button></div></div>').join("") + '</div>'
-     : '<div class="panel"><div class="empty">No courses are open for booking right now. Please check back soon, or message us on WhatsApp.<br><a class="btn sm" href="' + waLink("Hello, I would like to know about your training courses.") + '" target="_blank" rel="noopener">WhatsApp us</a></div></div>') + '</div>');
+     : '<div class="panel"><div class="empty">No courses are open for booking right now. Please check back soon.</div></div>') + '</div>');
   document.querySelectorAll("#root [data-tid]").forEach(b => b.addEventListener("click", () => orderForm({ kind:"training", training:rows.find(t => t.id === b.dataset.tid) })));
 }
 
@@ -569,11 +592,43 @@ function paymentBlock(o){
   if (o.status === "cancelled") return "";
   if (o.payment_status === "paid") return '<div class="box"><b>Payment received</b>' + (o.price != null ? " — " + money(o.price) : "") + '. Thank you.</div>';
   if (!o.technician_name) return '<div class="box">Our team is reviewing your order and will connect you to a technician. You will pay the technician directly once you are connected.</div>';
-  if (o.price == null) return '<div class="box">Your technician is ' + esc(o.technician_name) + '. The price will be confirmed shortly.</div>';
-  const tp = o.technician_phone ? waNumber(o.technician_phone) : null;
-  return '<div class="box"><b>Amount: ' + money(o.price) + '</b><br>Pay <b>' + esc(o.technician_name) + '</b> directly (transfer or cash). Tap below to open their WhatsApp and get their payment details.</div>' +
-    '<a class="btn sm" href="https://wa.me/' + (tp || WHATSAPP) + '?text=' + encodeURIComponent("Hello " + o.technician_name + ", I am the customer for order " + ref(o.id) + " (" + o.title + "). I would like to pay " + money(o.price) + ". Please send your payment details.") + '" target="_blank" rel="noopener">Pay ' + esc(o.technician_name) + ' on WhatsApp</a>' +
-    (tp ? '' : '<p class="muted small" style="margin-top:6px">This technician has no WhatsApp number on file, so this opens our team instead.</p>');
+  if (o.price == null) return '<div class="box">Your technician is <b>' + esc(o.technician_name) + '</b>. The price will be confirmed shortly.</div>';
+  return '<div class="box"><b>Amount: ' + money(o.price) + '</b><br>Pay <b>' + esc(o.technician_name) + '</b> directly (transfer or cash). Ask them for their account details in the messages below.</div>';
+}
+/* ---------- in-app messages ---------- */
+var chatTimer = null;
+
+function chatHTML(canSend, hint){
+  return '<h4 style="margin-top:18px;font-size:16px">Messages</h4>' + (hint ? '<p class="muted small" style="margin:4px 0 8px">' + hint + '</p>' : '') +
+    '<div class="chat" id="chat"><div class="muted small" style="text-align:center;padding:14px">Loading…</div></div>' +
+    (canSend ? '<form class="chatform" id="chatForm"><input id="chatIn" maxlength="1000" placeholder="Type a message…" autocomplete="off" aria-label="Message"><button class="btn sm" type="submit">Send</button></form>' : '<p class="muted small">This order is closed, so messages are off.</p>');
+}
+function chatInit(orderId){
+  const box = $("chat"); if (!box) return;
+  let last = "";
+  async function load(){
+    const b = $("chat"); if (!b) { clearInterval(chatTimer); return; }
+    const { data, error } = await sb.from("order_messages").select("*").eq("order_id", orderId).order("created_at", { ascending:true });
+    if (!$("chat")) return;
+    if (error) { b.innerHTML = '<div class="muted small" style="text-align:center;padding:14px">Messages are not available yet.</div>'; return; }
+    const rows = data || [], sig = rows.length + ":" + (rows.length ? rows[rows.length - 1].id : "");
+    if (sig === last) return; last = sig;
+    b.innerHTML = rows.length ? rows.map(m => '<div class="bub ' + (m.sender_id === state.user.id ? "me" : "them") + '"><div class="who">' +
+      esc(m.sender_role === "admin" ? "Alpha 1 Team" : (m.sender_name || m.sender_role)) + (m.sender_role === "technician" ? " · Technician" : "") + '</div>' + esc(m.body) +
+      '<div class="when">' + esc(ago(m.created_at)) + '</div></div>').join("") : '<div class="muted small" style="text-align:center;padding:14px">No messages yet. Write the first one below.</div>';
+    b.scrollTop = b.scrollHeight;
+  }
+  clearInterval(chatTimer); load(); chatTimer = setInterval(load, 6000);
+  const form = $("chatForm");
+  if (form) form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const inp = $("chatIn"), v = inp.value.trim(); if (!v) return;
+    inp.disabled = true;
+    const { error } = await sb.rpc("send_order_message", { p_order:orderId, p_body:v });
+    inp.disabled = false;
+    if (error) { toast(friendly(error), "err"); return; }
+    inp.value = ""; last = ""; await load(); inp.focus();
+  });
 }
 function orderDetail(o){
   if (!o) return;
@@ -581,12 +636,13 @@ function orderDetail(o){
     '<div class="kv"><span>Reference</span><span>' + ref(o.id) + '</span><span>Type</span><span>' + esc(TYPE[o.order_type] || "") + '</span><span>Placed</span><span>' + esc(fullDate(o.created_at)) + '</span>' +
     (o.preferred_date ? '<span>Preferred date</span><span>' + esc(dayOnly(o.preferred_date)) + '</span>' : '') + (o.address ? '<span>Address</span><span>' + esc(o.address) + '</span>' : '') + '</div>' +
     (o.details ? '<div class="box">' + esc(o.details) + '</div>' : '') +
-    (o.technician_name && o.status !== "cancelled" ? '<div class="box"><b>Your technician</b><br>' + esc(o.technician_name) + '<div class="jobactions">' +
-      (o.technician_phone ? '<a class="ghost" href="tel:' + esc(o.technician_phone) + '">Call</a><a class="ghost" href="https://wa.me/' + waNumber(o.technician_phone) + '" target="_blank" rel="noopener">Chat with technician</a>' : '') + '</div></div>' : '') +
-    paymentBlock(o) + '<h4 style="margin-top:16px;font-size:15px">Progress</h4><ul class="tl" id="tl"><li class="muted">Loading…</li></ul>' +
+    (o.technician_name && o.status !== "cancelled" ? '<div class="box"><b>Your technician</b><br>' + esc(o.technician_name) + '</div>' : '') +
+    paymentBlock(o) + chatHTML(o.status !== "cancelled", o.technician_name ? "You, our team and " + esc(o.technician_name) + " can all see this conversation." : "Our team reads this and replies here. A technician joins once your order is approved.") +
+    '<h4 style="margin-top:18px;font-size:16px">Progress</h4><ul class="tl" id="tl"><li class="muted">Loading…</li></ul>' +
     '<div class="acts">' + (o.status === "received" ? '<button class="ghost danger" id="cancelOrder" type="button">Cancel order</button>' : '') +
-    '<a class="ghost" href="' + waLink("Hello, about my order " + ref(o.id) + " (" + o.title + ").") + '" target="_blank" rel="noopener">Message us</a><button class="btn sm" id="closeM" type="button">Close</button></div>');
+    '<button class="btn sm" id="closeM" type="button">Close</button></div>');
   $("closeM").addEventListener("click", closeModal);
+  chatInit(o.id);
   const c = $("cancelOrder");
   if (c) c.addEventListener("click", async () => {
     if (!confirm("Cancel this order?")) return;
@@ -625,7 +681,7 @@ async function renderWork(silent){
     const pend = t.data.status === "pending";
     view('<div class="wrap"><div class="pagehead"><div class="eyebrow">Work with us</div><h2>' + (pend ? "Application under review" : "Application not approved") + '</h2></div><div class="panel"><p>' +
       (pend ? "Thank you. Our team is reviewing your application and will contact you. Once you are approved, your jobs will appear here." : "Unfortunately your application was not approved at this time. Please contact us if you would like to discuss it.") +
-      '</p><p style="margin-top:14px"><a class="btn sm" href="' + waLink("Hello, about my technician application.") + '" target="_blank" rel="noopener">Message us</a></p></div></div>');
+      '</p></div></div>');
     return;
   }
   const { data, error } = await sb.from("orders").select("*").eq("technician_id", state.user.id).order("created_at", { ascending:false });
@@ -636,15 +692,20 @@ async function renderWork(silent){
   const card = o => '<div class="ocard" style="cursor:default"><div class="otop"><b>' + esc(o.title) + '</b>' + pill(o.status) + '</div>' +
     '<div class="muted small" style="margin-top:4px">' + esc(TYPE[o.order_type] || "") + ' · Ref ' + ref(o.id) + '</div>' +
     '<div class="kv"><span>Customer</span><span>' + esc(o.customer_name || "") + '</span>' +
-    (o.contact_phone ? '<span>Phone</span><span><a href="tel:' + esc(o.contact_phone) + '" style="color:var(--info)">' + esc(o.contact_phone) + '</a></span>' : '') +
     (o.address ? '<span>Address</span><span>' + esc(o.address) + ' <a style="color:var(--info)" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(o.address) + '">Map</a></span>' : '') +
     (o.preferred_date ? '<span>Date</span><span>' + esc(dayOnly(o.preferred_date)) + '</span>' : '') + '</div>' +
     (o.details ? '<div class="box">' + esc(o.details) + '</div>' : '') +
-    (NEXT[o.status] ? '<div class="jobactions"><button class="btn sm" data-job="' + esc(o.id) + '" data-to="' + NEXT[o.status].to + '" type="button">' + NEXT[o.status].label + '</button>' +
-      (o.contact_phone ? '<a class="ghost" href="tel:' + esc(o.contact_phone) + '">Call customer</a>' : '') + '</div>' : '') + '</div>';
+    '<div class="jobactions">' + (NEXT[o.status] ? '<button class="btn sm" data-job="' + esc(o.id) + '" data-to="' + NEXT[o.status].to + '" type="button">' + NEXT[o.status].label + '</button>' : '') +
+      '<button class="ghost" data-chat="' + esc(o.id) + '" type="button">Messages</button></div></div>';
   view('<div class="wrap"><div class="pagehead"><div class="eyebrow">Technician</div><h2>My jobs</h2></div>' +
     '<h3 style="margin:6px 0 10px;font-size:16px">Active (' + active.length + ')</h3>' + (active.length ? '<div class="olist">' + active.map(card).join("") + '</div>' : '<div class="panel muted">No active jobs. New jobs assigned to you will appear here.</div>') +
     (past.length ? '<h3 style="margin:22px 0 10px;font-size:16px">Finished (' + past.length + ')</h3><div class="olist">' + past.map(card).join("") + '</div>' : '') + '</div>');
+  document.querySelectorAll("#root [data-chat]").forEach(b => b.addEventListener("click", () => {
+    const o = rows.find(x => x.id === b.dataset.chat); if (!o) return;
+    openModal('<h3>' + esc(o.title) + '</h3><div class="muted small">Customer: ' + esc(o.customer_name || "") + ' · Ref ' + ref(o.id) + '</div>' + chatHTML(o.status !== "cancelled", "The customer and our team can see this conversation. Do not share the customer's details outside the app.") +
+      '<div class="acts"><button class="btn sm" id="closeM" type="button">Close</button></div>');
+    $("closeM").addEventListener("click", closeModal); chatInit(o.id);
+  }));
   document.querySelectorAll("#root [data-job]").forEach(b => b.addEventListener("click", async () => {
     b.disabled = true;
     const { error } = await sb.rpc("tech_set_status", { p_id:b.dataset.job, p_status:b.dataset.to });
