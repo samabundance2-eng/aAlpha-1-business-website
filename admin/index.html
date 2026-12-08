@@ -191,6 +191,19 @@
   }
   .ocard,.scard,.pcard,tr[data-id]{cursor:pointer}
   input:focus,textarea:focus,select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(220,38,38,.22)}
+
+  /* ---- extra look + messages ---- */
+  body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  h1,h2,h3,h4{font-weight:800;letter-spacing:-.015em}
+  .chat{background:var(--bg2,var(--panel));border:1px solid var(--line);border-radius:14px;padding:12px;height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+  .bub{max-width:82%;padding:9px 13px;border-radius:14px;font-size:15px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+  .bub .who{font:700 11.5px Inter,sans-serif;opacity:.8;margin-bottom:2px}
+  .bub .when{font-size:11px;opacity:.65;margin-top:3px;text-align:right}
+  .bub.me{align-self:flex-end;background:var(--red);color:#fff;border-bottom-right-radius:4px}
+  .bub.them{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px}
+  .chatform{display:flex;gap:8px;margin-top:10px}
+  .chatform input{flex:1}
+
 </style>
 </head>
 <body>
@@ -328,7 +341,8 @@ function openModal(html){
   $("modalRoot").innerHTML = '<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true">' + html + '</div></div>';
   $("mbg").addEventListener("mousedown", e => { if (e.target.id === "mbg") closeModal(); });
 }
-function closeModal(){ $("modalRoot").innerHTML = ""; }
+var chatTimer = null;
+function closeModal(){ clearInterval(chatTimer); $("modalRoot").innerHTML = ""; }
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closeModal(); closeNav(); } });
 
 /* ---------- auth screen ---------- */
@@ -729,6 +743,37 @@ async function renderOrders(){
     document.querySelectorAll("#view tr[data-id]").forEach(tr => tr.addEventListener("click", () => openOrder(rows.find(r => r.id === tr.dataset.id))));
   }
 
+
+  function chatHTML(){
+    return '<h4 style="margin:20px 0 6px;font-size:16px">Messages</h4><p class="muted" style="font-size:13px;margin-bottom:8px">The customer and the assigned technician see this conversation. You appear as Alpha 1 Team.</p>' +
+      '<div class="chat" id="chat"><div class="muted" style="text-align:center;padding:14px;font-size:13px">Loading…</div></div>' +
+      '<form class="chatform" id="chatForm"><input id="chatIn" maxlength="1000" placeholder="Type a message…" autocomplete="off" aria-label="Message"><button class="btn inline" type="submit">Send</button></form>';
+  }
+  function chatInit(orderId){
+    let last = "";
+    async function load(){
+      const b = $("chat"); if (!b) { clearInterval(chatTimer); return; }
+      const { data, error } = await sb.from("order_messages").select("*").eq("order_id", orderId).order("created_at", { ascending:true });
+      if (!$("chat")) return;
+      if (error) { b.innerHTML = '<div class="muted" style="text-align:center;padding:14px;font-size:13px">Messages are not available yet. Run the latest supabase-app-setup.sql.</div>'; return; }
+      const rows = data || [], sig = rows.length + ":" + (rows.length ? rows[rows.length - 1].id : "");
+      if (sig === last) return; last = sig;
+      b.innerHTML = rows.length ? rows.map(m => '<div class="bub ' + (m.sender_role === "admin" ? "me" : "them") + '"><div class="who">' + esc(m.sender_role === "admin" ? "Alpha 1 Team" : (m.sender_name || m.sender_role)) +
+        (m.sender_role === "technician" ? " · Technician" : m.sender_role === "customer" ? " · Customer" : "") + '</div>' + esc(m.body) + '<div class="when">' + esc(ago(m.created_at)) + '</div></div>').join("") :
+        '<div class="muted" style="text-align:center;padding:14px;font-size:13px">No messages yet.</div>';
+      b.scrollTop = b.scrollHeight;
+    }
+    clearInterval(chatTimer); load(); chatTimer = setInterval(load, 6000);
+    $("chatForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const inp = $("chatIn"), v = inp.value.trim(); if (!v) return;
+      inp.disabled = true;
+      const { error } = await sb.rpc("send_order_message", { p_order:orderId, p_body:v });
+      inp.disabled = false;
+      if (error) { toast(error.message || "Could not send", "err"); return; }
+      inp.value = ""; last = ""; await load(); inp.focus();
+    });
+  }
   function openOrder(r){
     if (!r) return;
     const cust = people.get(r.customer_id) || {};
@@ -750,8 +795,9 @@ async function renderOrders(){
       '<div class="field"><label for="o_paid">Payment</label><select id="o_paid"><option value="unpaid"' + (r.payment_status !== "paid" ? " selected" : "") + '>Not paid yet</option><option value="paid"' + (r.payment_status === "paid" ? " selected" : "") + '>Paid (money received)</option></select></div>' +
       '<div class="acts"><button type="button" class="ghost" id="mClose">Close</button>' +
       (phone ? '<a class="ghost" href="tel:' + esc(phone) + '">Call</a><a class="ghost" href="https://wa.me/' + waNumber(phone) + '" target="_blank" rel="noopener">WhatsApp</a>' : "") +
-      '<button class="btn inline" id="mSave" type="submit">Save</button></div></form>');
+      '<button class="btn inline" id="mSave" type="submit">Save</button></div></form>' + chatHTML());
     $("mClose").addEventListener("click", closeModal);
+    chatInit(r.id);
     $("o_tech").addEventListener("change", () => { if ($("o_tech").value && $("o_status").value === "received") $("o_status").value = "assigned"; });
     $("mform").addEventListener("submit", async e => {
       e.preventDefault();
