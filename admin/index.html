@@ -1,12 +1,17 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://wvtfnjubetzzbcqfbzoc.supabase.co wss://wvtfnjubetzzbcqfbzoc.supabase.co; frame-src https://maps.google.com https://www.google.com; manifest-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex,nofollow">
+<script>try{if(window.top!==window.self){document.documentElement.style.display="none";window.top.location=window.self.location;}}catch(e){document.documentElement.style.display="none";}</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alpha 1 Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
   /* Apply saved theme BEFORE paint so there is no flash.
      "a1-theme" is the same key your homepage uses, so one choice covers both pages. */
@@ -858,10 +863,18 @@ async function renderMembers(){
   const nTech = rows.filter(r => tech.get(r.user_id) === "approved").length;
   function draw(q){
     const list = q ? rows.filter(r => ((r.full_name || "") + " " + (r.phone || "")).toLowerCase().includes(q.toLowerCase())) : rows;
-    $("mlist").innerHTML = list.length ? '<div class="tablewrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Type</th><th>Joined</th></tr></thead><tbody>' +
+    $("mlist").innerHTML = list.length ? '<div class="tablewrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Type</th><th>Joined</th><th></th></tr></thead><tbody>' +
       list.map(r => { const s = tech.get(r.user_id); return '<tr><td>' + esc(r.full_name) + '</td><td>' + esc(r.phone || "—") + '</td><td>' +
-        (s === "approved" ? '<span class="pill ok">Technician</span>' : s === "pending" ? '<span class="pill wait">Technician (waiting)</span>' : '<span class="pill off">Customer</span>') + '</td><td>' + ago(r.created_at) + '</td></tr>'; }).join("") + '</tbody></table></div>'
+        (s === "approved" ? '<span class="pill ok">Technician</span>' : s === "pending" ? '<span class="pill wait">Technician (waiting)</span>' : '<span class="pill off">Customer</span>') + '</td><td>' + ago(r.created_at) + '</td><td><button class="ghost danger" data-del="' + esc(r.user_id) + '" type="button">Delete</button></td></tr>'; }).join("") + '</tbody></table></div>'
       : '<div class="empty">No members found.</div>';
+    document.querySelectorAll("#mlist [data-del]").forEach(b => b.addEventListener("click", async () => {
+      const r = rows.find(x => x.user_id === b.dataset.del); if (!r) return;
+      if (!confirm("Delete " + (r.full_name || "this member") + "?\n\nTheir login, profile, orders and messages will be removed. This cannot be undone.")) return;
+      b.disabled = true;
+      const { error } = await sb.rpc("admin_delete_user", { p_user:r.user_id });
+      if (error) { b.disabled = false; toast(error.message || "Could not delete", "err"); return; }
+      toast("Member deleted"); renderMembers();
+    }));
   }
   $("view").innerHTML = '<div class="stats"><div class="stat"><small>Registered members</small><b>' + rows.length + '</b></div><div class="stat"><small>Approved technicians</small><b>' + nTech + '</b></div><div class="stat"><small>Customers</small><b>' + (rows.length - nTech) + '</b></div></div>' +
     '<div class="panel"><div class="field" style="margin-bottom:12px"><label for="mq">Search</label><input id="mq" placeholder="Name or phone" autocomplete="off"></div><div id="mlist"></div></div>';
