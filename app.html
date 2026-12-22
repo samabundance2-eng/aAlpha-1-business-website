@@ -73,6 +73,7 @@
   .tab{border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:52px;font:600 11px/1 Inter,sans-serif;cursor:pointer;border-radius:10px;position:relative}
   .tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .tab.on{color:var(--red)}
+  a.tab{text-decoration:none}
   .tab .dot{position:absolute;top:6px;left:calc(50% + 8px);min-width:16px;height:16px;border-radius:99px;background:var(--red);color:#fff;font-size:10px;line-height:16px;text-align:center;padding:0 4px}
   main{flex:1;padding-bottom:92px}
   .wrap{width:100%;max-width:980px;margin:0 auto;padding:22px 18px}
@@ -421,6 +422,12 @@ async function start(user){
   if (!prof) return showProfileForm();
   const adm = await sb.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
   state.isAdmin = !adm.error && !!adm.data;
+  const oldAdm = $("adminTab"); if (oldAdm) oldAdm.remove();
+  if (state.isAdmin) {   // the Admin button exists ONLY for admin accounts; the admin page itself still checks the database
+    const a = document.createElement("a"); a.id = "adminTab"; a.className = "tab"; a.href = "admin/index.html";
+    a.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></svg><span>Admin</span>';
+    $("tabs").appendChild(a);
+  }
   state.cart = loadCart(); updateCartBadge(); refreshMsgDot(); clearInterval(window.__dotT); window.__dotT = setInterval(() => { if (!document.hidden) refreshMsgDot(); }, 45000);
   $("tabs").classList.remove("hidden"); $("cartBtn").classList.remove("hidden");
   go("services");
@@ -439,7 +446,7 @@ function showProfileForm(){
     if (error) { msgBox("pMsg", "err", friendly(error)); b.disabled = false; b.textContent = "Continue"; } else start(state.user);
   });
 }
-async function signOut(){ stopPoll(); await sb.auth.signOut(); showAuth("signin"); }
+async function signOut(){ stopPoll(); const at = $("adminTab"); if (at) at.remove(); await sb.auth.signOut(); showAuth("signin"); }
 
 /* ================= NAVIGATION ================= */
 const VIEWS = { services:renderServices, training:renderTraining, orders:renderOrders, messages:renderMessages, work:renderWork, account:renderAccount, cart:renderCart };
