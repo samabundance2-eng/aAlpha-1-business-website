@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://wvtfnjubetzzbcqfbzoc.supabase.co wss://wvtfnjubetzzbcqfbzoc.supabase.co; frame-src https://maps.google.com https://www.google.com; manifest-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://wvtfnjubetzzbcqfbzoc.supabase.co wss://wvtfnjubetzzbcqfbzoc.supabase.co https://api.web3forms.com; frame-src https://maps.google.com https://www.google.com; manifest-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>try{if(window.top!==window.self){document.documentElement.style.display="none";window.top.location=window.self.location;}}catch(e){document.documentElement.style.display="none";}</script>
 
@@ -193,6 +193,15 @@ html,body,#serviceDialog,#ail,#wap{scrollbar-width:none;-ms-overflow-style:none}
 .thumb::before{display:none!important;content:none!important}.thumb b,.thumb i,.thumb svg{display:none!important}.thumb .svc-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 html,body{scrollbar-width:none!important;-ms-overflow-style:none!important;scrollbar-color:transparent transparent!important}html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;background:transparent!important}html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb,*::-webkit-scrollbar-thumb{background:transparent!important;border:0!important}
 #aib svg{width:54px;height:54px;display:block}
+
+
+#f .consent{font-size:.82rem;color:var(--mut);margin:4px 0 0}#f .consent a{color:var(--blue);font-weight:600}
+#f .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.fmsg:empty{display:none}.fmsg{margin-top:14px;padding:13px 15px;border-radius:6px;font-size:.95rem;line-height:1.5}
+.fmsg.ok{background:rgba(24,160,88,.13);border:1px solid rgba(24,160,88,.45)}
+.fmsg.err{background:rgba(211,32,47,.1);border:1px solid rgba(211,32,47,.45)}
+.fmsg a{font-weight:700;color:var(--blue)}
+.copy a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet">
 <style>
@@ -257,13 +266,16 @@ div.sd-image{background:linear-gradient(135deg,var(--blue-d),#0b3d91)}
 <p>Phone: <a href="tel:+2348033770011">0803 377 0011</a></p>
 <address style="font-style:normal">5/11 Ndiya Street, Afaha Nkan, Uyo, Akwa Ibom State, Nigeria.</address>
 <div class="map-frame"><iframe title="Google Maps pin for Alpha 1 Technical Services" src="https://maps.google.com/maps?q=5.020797%2C7.922191&z=17&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe><p class="map-note">Google Maps listing: Alpha 1 Technical Services, 135 Aka Rd, Uyo.</p></div>
-<div class="cta"><a class="btn b-blue" href="tel:+2348033770011">Call Now</a><a class="btn b-red" href="https://wa.me/2348033770011" target="_blank" rel="noopener">WhatsApp Us</a><a class="btn b-line" href="https://www.google.com/maps/place/Alpha+1+Technical+Services/@5.020797,7.922191,17z/data=!3m1!4b1!4m6!3m5!1s0x105d57cfa0063ee3:0x3aca9d4b40b1d423!8m2!3d5.020797!4d7.922191!16s%2Fg%2F11y6gvjzw" target="_blank" rel="noopener">View on Google Maps</a><a class="btn b-line" href="https://www.google.com/maps/dir/?api=1&amp;destination=5.020797%2C7.922191" target="_blank" rel="noopener">Get Directions</a></div></div>
+<div class="cta"><a class="btn b-blue" href="tel:+2348033770011">Call Now</a><a class="btn b-line" href="https://www.google.com/maps/place/Alpha+1+Technical+Services/@5.020797,7.922191,17z/data=!3m1!4b1!4m6!3m5!1s0x105d57cfa0063ee3:0x3aca9d4b40b1d423!8m2!3d5.020797!4d7.922191!16s%2Fg%2F11y6gvjzw" target="_blank" rel="noopener">View on Google Maps</a><a class="btn b-line" href="https://www.google.com/maps/dir/?api=1&amp;destination=5.020797%2C7.922191" target="_blank" rel="noopener">Get Directions</a></div></div>
 <form id="f" class="rv">
 <div><label for="n">Name</label><input id="n" required autocomplete="name"></div>
 <div><label for="p">Phone or email</label><input id="p" required></div>
 <div><label for="s">Service needed</label><input id="s" list="sl"><datalist id="sl"></datalist></div>
 <div><label for="m">Message</label><textarea id="m" rows="5" required></textarea></div>
-<button class="btn b-red" type="submit">Send via WhatsApp</button>
+<div class="hp" aria-hidden="true"><label for="hp">Leave this empty</label><input id="hp" name="website" tabindex="-1" autocomplete="off"></div>
+<p class="consent">By sending this form you agree to our <a href="terms.html">Terms &amp; Conditions</a> and <a href="privacy.html">Privacy Policy</a>.</p>
+<button class="btn b-red" type="submit" id="fbtn">Send enquiry</button>
+<div class="fmsg" id="fmsg" role="status" aria-live="polite"></div>
 
 </form>
 </div></section>
@@ -277,7 +289,7 @@ div.sd-image{background:linear-gradient(135deg,var(--blue-d),#0b3d91)}
 <div><h4>Services</h4><ul id="fs"></ul></div>
 <div><h4>Contact</h4><ul><li><a href="tel:+2348033770011">0803 377 0011</a></li><li>5/11 Ndiya Street, Afaha Nkan, Uyo, Akwa Ibom State, Nigeria.</li></ul></div>
 </div>
-<div class="copy">© <span id="yr">2026</span> Alpha 1 Technical Services. All rights reserved.</div>
+<div class="copy">© <span id="yr">2026</span> Alpha 1 Technical Services. All rights reserved. · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms &amp; Conditions</a></div>
 </div></footer>
 
 <aside id="sb" aria-label="Site navigation">
@@ -341,12 +353,22 @@ document.getElementById('yr').textContent=new Date().getFullYear();
 const mb=document.getElementById('menu'),ul=document.getElementById('links');
 mb.onclick=()=>{const o=ul.classList.toggle('open');mb.setAttribute('aria-expanded',o)};
 ul.onclick=e=>{if(e.target.tagName==='A'){ul.classList.remove('open');mb.setAttribute('aria-expanded',false)}};
-function saveEnquiry(){try{const c=window.__a1sb;if(!c)return;const g=id=>document.getElementById(id).value.trim();
-const contact=g('p'),mail=/@/.test(contact);
-c.from('enquiries').insert({name:g('n').slice(0,120),email:mail?contact.slice(0,200):null,phone:mail?null:contact.slice(0,40),service:g('s').slice(0,120)||null,message:g('m').slice(0,3000)}).then(()=>{},()=>{})}catch(x){}}
-document.getElementById('f').onsubmit=e=>{e.preventDefault();
-const t=`Hello Alpha 1 Technical Services,\nName: ${n.value}\nContact: ${p.value}\nService: ${s.value||'Not specified'}\nMessage: ${m.value}`;
-window.open('https://wa.me/2348033770011?text='+encodeURIComponent(t),'_blank');saveEnquiry()};
+/* Enquiry form: saved in the database AND emailed to the business. Put your free Web3Forms access key below. */
+var W3F_KEY="YOUR_WEB3FORMS_ACCESS_KEY";
+function enquiryData(){var g=function(id){return document.getElementById(id).value.trim()};return{name:g('n').slice(0,120),contact:g('p').slice(0,200),service:g('s').slice(0,120),message:g('m').slice(0,3000)}}
+function saveEnquiry(d){try{var c=window.__a1sb;if(!c)return Promise.resolve(false);var mail=/@/.test(d.contact);
+return c.from('enquiries').insert({name:d.name,email:mail?d.contact:null,phone:mail?null:d.contact.slice(0,40),service:d.service||null,message:d.message}).then(function(r){return!r.error},function(){return false})}catch(x){return Promise.resolve(false)}}
+function emailEnquiry(d){if(!W3F_KEY||W3F_KEY.indexOf('YOUR_')===0)return Promise.resolve(false);
+var body={access_key:W3F_KEY,subject:'New website enquiry from '+d.name,from_name:'Alpha 1 Website',name:d.name,contact:d.contact,service:d.service||'Not specified',message:d.message};if(/@/.test(d.contact))body.email=d.contact;
+return fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(j){return!!(j&&j.success)}).catch(function(){return false})}
+function showMsg(kind,nodes){var m=document.getElementById('fmsg');m.className='fmsg '+kind;m.textContent='';nodes.forEach(function(n){m.appendChild(typeof n==='string'?document.createTextNode(n):n)})}
+function waLinkFor(d){var t='Hello Alpha 1 Technical Services,\nName: '+d.name+'\nContact: '+d.contact+'\nService: '+(d.service||'Not specified')+'\nMessage: '+d.message;var a=document.createElement('a');a.href='https://wa.me/2348033770011?text='+encodeURIComponent(t);a.target='_blank';a.rel='noopener';a.textContent='message us on WhatsApp';return a}
+document.getElementById('f').onsubmit=function(e){e.preventDefault();
+if(document.getElementById('hp').value){showMsg('ok',['Thank you. We have received your enquiry.']);return}
+var btn=document.getElementById('fbtn'),d=enquiryData();btn.disabled=true;btn.textContent='Sending…';showMsg('ok',['Sending your enquiry…']);
+Promise.all([emailEnquiry(d),saveEnquiry(d)]).then(function(r){btn.disabled=false;btn.textContent='Send enquiry';
+if(r[0]||r[1]){var s=document.createElement('strong');s.textContent='Thank you, '+d.name.split(' ')[0]+'. ';showMsg('ok',[s,'We have received your enquiry and will reply soon. If it is urgent, you can also ',waLinkFor(d),'.']);document.getElementById('f').reset()}
+else{showMsg('err',['We could not send your enquiry just now. Please call ',(function(){var t=document.createElement('a');t.href='tel:+2348033770011';t.textContent='0803 377 0011';return t})(),' or ',waLinkFor(d),'.'])}})};
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12});
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 </script>
