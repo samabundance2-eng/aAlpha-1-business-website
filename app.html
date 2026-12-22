@@ -218,6 +218,9 @@
 
   .tab span{white-space:nowrap}
   @media(max-width:380px){.tab{font-size:10.5px}}
+
+
+  .legal{font-size:12.5px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.5}.legal a{color:var(--info,var(--text));font-weight:600}
 </style>
 </head>
 <body>
@@ -365,7 +368,7 @@ function showAuth(mode){
     reset:'<button type="button" class="linkbtn" data-mode="signin">Back to sign in</button>', recovery:""
   }[mode];
   view('<div class="authwrap"><form class="authcard" id="authForm"><h2>' + m.t + '</h2><p class="sub">' + m.s + '</p><div id="authMsg"></div>' + f +
-       '<button class="btn block" id="authBtn" type="submit">' + m.b + '</button>' + (foot ? '<div class="switch">' + foot + '</div>' : '') + '</form></div>');
+       (mode === "signup" ? '<p class="legal" style="margin:0 0 12px">By creating an account you agree to our <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>' : '') + '<button class="btn block" id="authBtn" type="submit">' + m.b + '</button>' + (foot ? '<div class="switch">' + foot + '</div>' : '') + '</form></div>');
   document.querySelectorAll("#authForm [data-mode]").forEach(b => b.addEventListener("click", () => showAuth(b.dataset.mode)));
   if (mode === "recovery") { const p = $("password"); if (p) p.setAttribute("minlength", "8"); }
   if (mode === "signup") $("password").setAttribute("minlength", "8");
@@ -792,7 +795,7 @@ function renderAccount(){
     '<form class="panel" id="pwForm" style="max-width:520px"><h3>Change password</h3><div id="pwMsg"></div>' + pwField("np1", "New password (8+ characters)", "new-password") + pwField("np2", "Confirm new password", "new-password") +
     '<button class="btn" id="pwBtn" type="submit">Update password</button></form>' +
     '<div class="panel" style="max-width:520px"><h3>Get the app</h3>' + installBlock() + '</div>' +
-    '<div class="panel" style="max-width:520px"><div class="row"><a class="ghost" href="index.html">Back to website</a>' + '<button class="ghost danger" id="outBtn" type="button">Sign out</button></div></div></div>');
+    '<div class="panel" style="max-width:520px"><p class="legal" style="margin:0 0 12px;text-align:left"><a href="terms.html">Terms &amp; Conditions</a> · <a href="privacy.html">Privacy Policy</a></p><div class="row"><a class="ghost" href="index.html">Back to website</a>' + '<button class="ghost danger" id="outBtn" type="button">Sign out</button></div></div></div>');
   $("np1").setAttribute("minlength", "8"); $("np2").setAttribute("minlength", "8");
   const ib = $("installBtn"); if (ib) ib.addEventListener("click", doInstall);
   $("outBtn").addEventListener("click", signOut);
